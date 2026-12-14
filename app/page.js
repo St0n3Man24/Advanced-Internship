@@ -4,9 +4,9 @@ import { AiFillFileText, AiFillBulb, AiFillAudio } from "react-icons/ai";
 import { BiCrown } from "react-icons/bi";
 import { BsStarFill, BsStarHalf } from "react-icons/bs";
 import { RiLeafLine } from "react-icons/ri";
+import LoginButton from "@/components/LoginButton";
 
-export default function Home() {
-
+export default function Home({ onClick }) {
 
   return (
     <main>
@@ -16,6 +16,7 @@ export default function Home() {
             <img className="nav__img" src="logo.png" alt="logo" />
           </figure>
           <ul className="nav__list--wrapper">
+            <LoginButton />
             <li className="nav__list nav__list--login">Login</li>
             <li className="nav__list nav__list--mobile">About</li>
             <li className="nav__list nav__list--mobile">Contact</li>
@@ -39,6 +40,7 @@ export default function Home() {
                   <br className="remove--tablet" />
                   and even people who don't like to read.
                 </div>
+                <LoginButton />
                 <button className="btn home__cta--btn">Login</button>
               </div>
               <figure className="landing__image--mask">
@@ -225,6 +227,7 @@ export default function Home() {
               </div>
             </div>
             <div className="reviews__btn--wrapper">
+              <LoginButton />
               <button className="btn home__cta--btn">Login</button>
             </div>
           </div>
