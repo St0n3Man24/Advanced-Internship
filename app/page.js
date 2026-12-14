@@ -6,6 +6,8 @@ import { BsStarFill, BsStarHalf } from "react-icons/bs";
 import { RiLeafLine } from "react-icons/ri";
 
 export default function Home() {
+
+
   return (
     <main>
       <nav className="nav">
@@ -125,8 +127,7 @@ export default function Home() {
                 <div className="statistics__data">
                   <div className="statistics__data--number">91%</div>
                   <div className="statistics__data--title">
-                    of Summarist members <b>report feeling more productive</b>{" "}
-                    after incorporating the service into their daily routine.
+                    of Summarist members <b>report feeling more productive</b> after incorporating the service into their daily routine.
                   </div>
                 </div>
                 <div className="statistics__data">
