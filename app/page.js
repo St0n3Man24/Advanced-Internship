@@ -1,23 +1,32 @@
+"use client";
+
 import Image from "next/image";
 import styles from "./globals.css";
 import { AiFillFileText, AiFillBulb, AiFillAudio } from "react-icons/ai";
 import { BiCrown } from "react-icons/bi";
 import { BsStarFill, BsStarHalf } from "react-icons/bs";
 import { RiLeafLine } from "react-icons/ri";
-import LoginButton from "@/components/LoginButton";
+import { useState } from "react";
+import Modal from "@/components/Modal";
 
-export default function Home({ onClick }) {
+export default function Home() {
+  const [showModal, setShowModal] = useState(false);
 
   return (
     <main>
+      {showModal && <Modal onClose={setShowModal(false)} />}
       <nav className="nav">
         <div className="nav__wrapper">
           <figure className="nav__img--mask">
             <img className="nav__img" src="logo.png" alt="logo" />
           </figure>
           <ul className="nav__list--wrapper">
-            <LoginButton />
-            <li className="nav__list nav__list--login">Login</li>
+            <li
+              className="nav__list nav__list--login"
+              onClick={setShowModal(true)}
+            >
+              Login
+            </li>
             <li className="nav__list nav__list--mobile">About</li>
             <li className="nav__list nav__list--mobile">Contact</li>
             <li className="nav__list nav__list--mobile">Help</li>
@@ -40,8 +49,12 @@ export default function Home({ onClick }) {
                   <br className="remove--tablet" />
                   and even people who don't like to read.
                 </div>
-                <LoginButton />
-                <button className="btn home__cta--btn">Login</button>
+                <button
+                  className="btn home__cta--btn"
+                  onClick={() => setShowModal(true)}
+                >
+                  Login
+                </button>
               </div>
               <figure className="landing__image--mask">
                 <img src="landing.png" alt="landing" />
@@ -129,7 +142,8 @@ export default function Home({ onClick }) {
                 <div className="statistics__data">
                   <div className="statistics__data--number">91%</div>
                   <div className="statistics__data--title">
-                    of Summarist members <b>report feeling more productive</b> after incorporating the service into their daily routine.
+                    of Summarist members <b>report feeling more productive</b>{" "}
+                    after incorporating the service into their daily routine.
                   </div>
                 </div>
                 <div className="statistics__data">
@@ -227,8 +241,12 @@ export default function Home({ onClick }) {
               </div>
             </div>
             <div className="reviews__btn--wrapper">
-              <LoginButton />
-              <button className="btn home__cta--btn">Login</button>
+              <button
+                className="btn home__cta--btn"
+                onClick={() => setShowModal(true)}
+              >
+                Login
+              </button>
             </div>
           </div>
         </div>
