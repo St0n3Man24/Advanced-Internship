@@ -4,10 +4,13 @@ import { MdOutlineClose } from "react-icons/md";
 
 export default function Modal({ onClose }) {
   return (
-    <main>
+    <main className="modal__overlay">
       <div className="modal">
-        <h2 className="modal__title">Log into Summarist</h2>
-        <div>
+        <button className="close__modal" onClick={onClose}>
+          <MdOutlineClose />
+        </button>
+        <h3 className="modal__title">Log into Summarist</h3>
+        <div className="account__logins">
           <button className="guest__login">Login as a Guest</button>
           <div className="login__separator">
             <span className="login__separator--text">or</span>
@@ -32,9 +35,6 @@ export default function Modal({ onClose }) {
         </div>
         <div className="forgot__password">Forgot your password?</div>
         <div className="create__account">Don't have an account?</div>
-        <button className="close__modal" onClick={onClose}>
-          <MdOutlineClose />
-        </button>
       </div>
     </main>
   );

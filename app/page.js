@@ -14,7 +14,7 @@ export default function Home() {
 
   return (
     <main>
-      {showModal && <Modal onClose={setShowModal(false)} />}
+      {showModal && <Modal onClose={() => setShowModal(false)} />}
       <nav className="nav">
         <div className="nav__wrapper">
           <figure className="nav__img--mask">
@@ -23,7 +23,7 @@ export default function Home() {
           <ul className="nav__list--wrapper">
             <li
               className="nav__list nav__list--login"
-              onClick={setShowModal(true)}
+              onClick={() => setShowModal(true)}
             >
               Login
             </li>
