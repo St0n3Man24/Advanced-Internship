@@ -6,15 +6,18 @@ import SignUpModal from "./SignUpModal";
 import ForgotModal from "./ForgotModal";
 
 export default function LoginModal({ onClose }) {
-  const [signUp, setSignUp] = useState(false);
   const [view, setView] = useState("login");
 
   if (view === "signup") {
-    <SignUpModal onClose={onClose} setView={setView} />
+    return (
+      <SignUpModal onClose={onClose} setView={setView} />
+    )
   }
 
   if (view === "forgot") {
-    <ForgotModal onClose={onClose} setView={setView} />
+    return (
+      <ForgotModal onClose={onClose} setView={setView} />
+    )
   }
 
   return (
