@@ -1,6 +1,6 @@
 "use client";
 
-import { MdOutlineClose } from "react-icons/md";
+import { MdOutlineClose, MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useState } from "react";
@@ -10,6 +10,7 @@ export default function SignUpModal({ onClose, setView }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSignUp(e) {
     e.preventDefault();
@@ -66,19 +67,33 @@ export default function SignUpModal({ onClose, setView }) {
             <input
               className="login__password"
               placeholder="Password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
+              <button 
+                className="login__password--btn" 
+                type="button" 
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
+              </button>
             <input
               className="login__password"
               placeholder="Confirm Password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
+              <button 
+                className="login__password--btn" 
+                type="button" 
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
+              </button>
             {error && <p>{error}</p>}
             <button className="login__btn">Sign up</button>
           </form>

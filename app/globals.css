@@ -568,10 +568,21 @@ button:disabled {
   font-size: 12px;
 }
 
+.login__password {
+  position: relative;
+}
+
 .login__email:focus,
 .login__password:focus {
   border: 2px solid #2bd97c;
   outline: none;
+}
+
+.login__password--btn {
+  position: absolute;
+  right: 60px;
+  padding-bottom: 4px;
+  color: rgb(143, 143, 143);
 }
 
 .login__btn {
