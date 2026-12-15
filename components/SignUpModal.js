@@ -1,6 +1,8 @@
 "use client";
 
-export default function Modal2({ onClose, setSignUp }) {
+import { MdOutlineClose } from "react-icons/md";
+
+export default function SignUpModal({ onClose, setSignUp }) {
   return (
     <main className="modal__overlay">
       <div className="modal">

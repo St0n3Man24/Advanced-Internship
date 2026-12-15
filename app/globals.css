@@ -598,7 +598,7 @@ button:disabled {
 
 .create__account {
   background-color: rgb(241, 241, 241);
-  width: 100%;
+  width: 200%;
 }
 
 .forgot__password:hover {

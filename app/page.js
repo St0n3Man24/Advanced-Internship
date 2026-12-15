@@ -7,14 +7,14 @@ import { BiCrown } from "react-icons/bi";
 import { BsStarFill, BsStarHalf } from "react-icons/bs";
 import { RiLeafLine } from "react-icons/ri";
 import { useState } from "react";
-import Modal from "@/components/Modal";
+import LoginModal from "@/components/LoginModal";
 
 export default function Home() {
   const [showModal, setShowModal] = useState(false);
 
   return (
     <main>
-      {showModal && <Modal onClose={() => setShowModal(false)} />}
+      {showModal && <LoginModal onClose={() => setShowModal(false)} />}
       <nav className="nav">
         <div className="nav__wrapper">
           <figure className="nav__img--mask">
