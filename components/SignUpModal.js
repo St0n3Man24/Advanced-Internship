@@ -2,7 +2,7 @@
 
 import { MdOutlineClose } from "react-icons/md";
 
-export default function SignUpModal({ onClose, setSignUp }) {
+export default function SignUpModal({ onClose, setView }) {
   return (
     <main className="modal__overlay">
       <div className="modal">
@@ -28,7 +28,7 @@ export default function SignUpModal({ onClose, setSignUp }) {
             ></input>
             <button className="login__btn">Sign up</button>
           </form>
-        <div className="create__account" onClick={() => setSignUp(false)}>Already have an account?</div>
+        <div className="create__account" onClick={() => setView("login")}>Already have an account?</div>
         </div>
       </div>
     </main>
