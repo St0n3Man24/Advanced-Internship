@@ -1,8 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { MdOutlineClose } from "react-icons/md";
+import Modal2 from "./Modal2";
 
 export default function Modal({ onClose }) {
+  const [signUp, setSignUp] = useState(false);
+
   return (
     <main className="modal__overlay">
       <div className="modal">
@@ -34,7 +38,7 @@ export default function Modal({ onClose }) {
           </form>
         </div>
         <div className="forgot__password">Forgot your password?</div>
-        <div className="create__account">Don't have an account?</div>
+        <div className="create__account" onClick={() => setSignUp(true)}>Don't have an account?</div>
       </div>
     </main>
   );
