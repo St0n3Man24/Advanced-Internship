@@ -6,11 +6,24 @@ import { AiFillFileText, AiFillBulb, AiFillAudio } from "react-icons/ai";
 import { BiCrown } from "react-icons/bi";
 import { BsStarFill, BsStarHalf } from "react-icons/bs";
 import { RiLeafLine } from "react-icons/ri";
-import { useState } from "react";
 import LoginModal from "@/components/LoginModal";
+import { useState } from "react";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useAuth } from "@/components/AuthProvider";
 
-export default function Home() {
+export default function Home({ children }) {
   const [showModal, setShowModal] = useState(false);
+
+  const { user, loading } = useAuth();
+
+  async function handleLogout() {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  }
 
   return (
     <main>
@@ -21,12 +34,14 @@ export default function Home() {
             <img className="nav__img" src="logo.png" alt="logo" />
           </figure>
           <ul className="nav__list--wrapper">
-            <li
-              className="nav__list nav__list--login"
-              onClick={() => setShowModal(true)}
-            >
-              Login
-            </li>
+            {!loading && (
+              <li
+                className="nav__list nav__list--login"
+                onClick={user ? handleLogout : () => setShowModal(true)}
+              >
+                {user ? "Logout" : "Login"}
+              </li>
+            )}
             <li className="nav__list nav__list--mobile">About</li>
             <li className="nav__list nav__list--mobile">Contact</li>
             <li className="nav__list nav__list--mobile">Help</li>
@@ -49,12 +64,14 @@ export default function Home() {
                   <br className="remove--tablet" />
                   and even people who don't like to read.
                 </div>
-                <button
-                  className="btn home__cta--btn"
-                  onClick={() => setShowModal(true)}
-                >
-                  Login
-                </button>
+                {!loading && (
+                  <button
+                    className="btn home__cta--btn"
+                    onClick={user ? handleLogout : () => setShowModal(true)}
+                  >
+                    {user ? "Logout" : "Login"}
+                  </button>
+                )}
               </div>
               <figure className="landing__image--mask">
                 <img src="landing.png" alt="landing" />
@@ -241,12 +258,14 @@ export default function Home() {
               </div>
             </div>
             <div className="reviews__btn--wrapper">
-              <button
-                className="btn home__cta--btn"
-                onClick={() => setShowModal(true)}
-              >
-                Login
-              </button>
+              {!loading && (
+                <button
+                  className="btn home__cta--btn"
+                  onClick={user ? handleLogout : () => setShowModal(true)}
+                >
+                  {user ? "Logout" : "Login"}
+                </button>
+              )}
             </div>
           </div>
         </div>

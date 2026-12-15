@@ -4,9 +4,35 @@ import { useState } from "react";
 import { MdOutlineClose } from "react-icons/md";
 import SignUpModal from "./SignUpModal";
 import ForgotModal from "./ForgotModal";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 export default function LoginModal({ onClose }) {
   const [view, setView] = useState("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  async function handleLogin(e) {
+    e.preventDefault();
+
+    setError("");
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      console.log("Logged in:", userCredential.user);
+
+      onClose();
+
+    } catch (error) {
+      setError("Invalid email or password.");
+    }
+  };
 
   if (view === "signup") {
     return (
@@ -36,22 +62,29 @@ export default function LoginModal({ onClose }) {
           <div className="login__separator">
             <span className="login__separator--text">or</span>
           </div>
-          <form className="login__form">
+          <form className="login__form" onSubmit={handleLogin}>
             <input
               className="login__email"
               placeholder="Email Address"
               type="email"
-            ></input>
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
             <input
               className="login__password"
               placeholder="Password"
               type="password"
-            ></input>
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            {error && <p>{error}</p>}
             <button className="login__btn">Login</button>
           </form>
         </div>
-        <div className="forgot__password" onClick={() => setView("login")}>Forgot your password?</div>
-        <div className="create__account" onClick={() => setView("login")}>Don't have an account?</div>
+        <div className="forgot__password" onClick={() => setView("forgot")}>Forgot your password?</div>
+        <div className="create__account" onClick={() => setView("signup")}>Don't have an account?</div>
       </div>
     </main>
   );
