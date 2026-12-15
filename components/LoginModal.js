@@ -4,7 +4,7 @@ import { useState } from "react";
 import { MdOutlineClose } from "react-icons/md";
 import SignUpModal from "./SignUpModal";
 import ForgotModal from "./ForgotModal";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, signInAnonymously } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export default function LoginModal({ onClose }) {
@@ -34,6 +34,18 @@ export default function LoginModal({ onClose }) {
     }
   };
 
+  async function handleGuestLogin() {
+    try {
+      const userCredential = await signInAnonymously(auth);
+
+      console.log("Guest logged in:", userCredential.user);
+
+      onClose();
+    } catch (error) {
+      console.log("Guest login error:", error.message);
+    }
+  };
+
   if (view === "signup") {
     return (
       <SignUpModal onClose={onClose} setView={setView} />
@@ -54,7 +66,7 @@ export default function LoginModal({ onClose }) {
         </button>
         <h3 className="modal__title">Log into Summarist</h3>
         <div className="account__logins">
-          <button className="guest__login">Login as a Guest</button>
+          <button className="guest__login" onClick={handleGuestLogin}>Login as a Guest</button>
           <div className="login__separator">
             <span className="login__separator--text">or</span>
           </div>
