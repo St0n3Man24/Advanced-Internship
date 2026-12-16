@@ -11,11 +11,16 @@ import { FaCirclePlay } from "react-icons/fa6";
 import { LuClock3 } from "react-icons/lu";
 import axios from "axios";
 import { useEffect, useState } from "react";
-// import styles from "./globals.css";
+import { useRouter } from "next/navigation";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 export default function ForYou() {
   const [recommendedBooks, setRecommendedBooks] = useState([]);
   const [suggestedBooks, setSuggestedBooks] = useState([]);
+
+
+  const router = useRouter();
 
   useEffect(() => {
     async function recommendedBooks() {
@@ -30,6 +35,17 @@ export default function ForYou() {
     };
     suggestedBooks();
   }, []);
+
+  async function handleLogout() {
+      try {
+        await signOut(auth);
+
+        router.push("/");
+
+      } catch (error) {
+        console.error("Logout error:", error);
+      }
+    }
 
   return (
     <main>
@@ -103,7 +119,14 @@ export default function ForYou() {
                 </div>
                 <div className="sidebar__link--text">Help & Support</div>
               </a>
-              <a className="sidebar__link--wrapper" href="">
+              <a 
+                className="sidebar__link--wrapper" 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLogout();
+                }}
+              >
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <FiLogOut className="sidebar__icon" />

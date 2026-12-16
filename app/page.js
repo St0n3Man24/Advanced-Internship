@@ -39,7 +39,7 @@ export default function Home({ children }) {
                 className="nav__list nav__list--login"
                 onClick={user ? handleLogout : () => setShowModal(true)}
               >
-                {user ? "Logout" : "Login"}
+                Login
               </li>
             )}
             <li className="nav__list nav__list--mobile">About</li>
@@ -69,7 +69,7 @@ export default function Home({ children }) {
                     className="btn home__cta--btn"
                     onClick={user ? handleLogout : () => setShowModal(true)}
                   >
-                    {user ? "Logout" : "Login"}
+                    Login
                   </button>
                 )}
               </div>
@@ -263,7 +263,7 @@ export default function Home({ children }) {
                   className="btn home__cta--btn"
                   onClick={user ? handleLogout : () => setShowModal(true)}
                 >
-                  {user ? "Logout" : "Login"}
+                  Login
                 </button>
               )}
             </div>

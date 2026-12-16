@@ -6,6 +6,7 @@ import SignUpModal from "./SignUpModal";
 import ForgotModal from "./ForgotModal";
 import { signInWithEmailAndPassword, signInAnonymously } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
 
 export default function LoginModal({ onClose }) {
   const [view, setView] = useState("login");
@@ -13,6 +14,8 @@ export default function LoginModal({ onClose }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  const router = useRouter();
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -29,6 +32,8 @@ export default function LoginModal({ onClose }) {
       console.log("Logged in:", userCredential.user);
 
       onClose();
+      router.push("/for-you");
+
     } catch (error) {
       setError("Invalid email or password.");
     }
@@ -41,6 +46,8 @@ export default function LoginModal({ onClose }) {
       console.log("Guest logged in:", userCredential.user);
 
       onClose();
+      router.push("/for-you");
+      
     } catch (error) {
       console.log("Guest login error:", error.message);
     }
