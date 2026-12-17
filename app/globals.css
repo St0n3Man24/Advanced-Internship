@@ -458,7 +458,7 @@ button:disabled {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 100;
+  z-index: 1000;
 }
 
 .modal {
@@ -701,7 +701,7 @@ button:disabled {
   top: 0;
   left: 0;
   height: 100vh;
-  z-index: 1000;
+  z-index: 100;
 }
 
 .sidebar__logo {
@@ -1105,6 +1105,55 @@ button:disabled {
 .book__image {
   width: 100%;
   height: 100%;
+}
+
+/* MY-LIBRARY */
+.finished__books--wrapper {
+  background-color: #f1f6f4;
+  max-width: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px;
+  border-radius: 12px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+
+.finished__books--title {
+  color: #042330;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.finished__books--sub-title {
+  color: #394547;
+}
+
+.settings__login--wrapper {
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+}
+
+.settings__login--img {
+  width: 100%;
+  height: 100%;
+}
+
+.settings__login--text {
+  font-size: 24px;
+  font-weight: 700;
+  color: #032b41;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.btn.settings__login--btn {
+  width: 100px;
 }
 
 @media (max-width: 768px) {

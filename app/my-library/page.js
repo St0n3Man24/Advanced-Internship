@@ -1,0 +1,239 @@
+"use client"
+
+import { CiBookmark } from "react-icons/ci";
+import { FaMagnifyingGlass, FaRegStar } from "react-icons/fa6";
+import { FiLogOut } from "react-icons/fi";
+import { GoGear } from "react-icons/go";
+import { HiOutlineQuestionMarkCircle } from "react-icons/hi2";
+import { PiHouseLine } from "react-icons/pi";
+import { RiBallPenLine } from "react-icons/ri";
+import Link from "next/link";
+import { LuClock3 } from "react-icons/lu";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import LoginModal from "@/components/LoginModal";
+
+export default function MyLibrary() {
+  const [showModal, setShowModal] = useState(false);
+  const { user, loading } = useAuth();
+
+  async function handleLogout() {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  }
+
+  return (
+    <main>
+      {showModal && <LoginModal onClose={() => setShowModal(false)} redirectTo="" />}
+      <div className="wrapper">
+        <nav className="search__bar">
+          <div className="search__wrapper">
+            <div className="search__empty"></div>
+            <div className="search__content">
+              <div className="search">
+                <div className="search__input--wrapper">
+                  <input
+                    className="search__input"
+                    placeholder="Search through books"
+                    type="text"
+                  />
+                  <button className="search__icon">
+                    <FaMagnifyingGlass />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+        <div className="sidebar">
+          <div className="sidebar__logo">
+            <img className="sidebar__img" alt="logo" src="/logo.png" />
+          </div>
+          <div className="sidebar__wrapper">
+            <div className="sidebar__top">
+              <Link className="sidebar__link--wrapper" href="/for-you">
+                <div className="sidebar__link--line active--tab"></div>
+                <div className="sidebar__icon--wrapper">
+                  <PiHouseLine className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">For you</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="/my-library">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <CiBookmark className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">My Library</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <RiBallPenLine className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Highlights</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <FaMagnifyingGlass className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Search</div>
+              </Link>
+            </div>
+            <div className="sidebar__bottom">
+              <Link className="sidebar__link--wrapper" href="/settings">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <GoGear className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Settings</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <HiOutlineQuestionMarkCircle className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Help & Support</div>
+              </Link>
+              <Link 
+                className="sidebar__link--wrapper" 
+                href="" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLogout();
+                }}
+              >
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <FiLogOut className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Logout</div>
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="row">
+          {loading ? (
+            <div>Loading...</div>
+          ) : user ? (
+            <div className="container">
+              <div className="for-you__title">Saved Books</div>
+              <div className="for-you__sub-title">0 items</div>
+              <div className="finished__books--wrapper">
+                <div className="finished__books--title">Save your favorite books here!</div>
+                <div className="finished__books--sub-title">When you save a book, it will appear here.</div>
+              </div>
+              <div className="for-you__title">Finished</div>
+              <div className="for-you__sub-title">14 items</div>
+              <div className="for-you__recommended--books">
+                <a className="for-you__recommended--books-link">
+                  <figure className="book__image--wrapper">
+                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
+                  </figure>
+                  <div className="recommended__book--title">How to Talk to Anyone</div>
+                  <div className="recommended__book--author">Leil Lowndes</div>
+                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
+                  <div className="recommended__book--details-wrapper">
+                    <div className="recommended__book--details">
+                      <LuClock3 className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">03:22</div>
+                    </div>
+                    <div className="recommended__book--details">
+                      <FaRegStar className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">4.6</div>
+                    </div>
+                  </div>
+                </a>
+                <a className="for-you__recommended--books-link">
+                  <figure className="book__image--wrapper">
+                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
+                  </figure>
+                  <div className="recommended__book--title">How to Talk to Anyone</div>
+                  <div className="recommended__book--author">Leil Lowndes</div>
+                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
+                  <div className="recommended__book--details-wrapper">
+                    <div className="recommended__book--details">
+                      <LuClock3 className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">03:22</div>
+                    </div>
+                    <div className="recommended__book--details">
+                      <FaRegStar className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">4.6</div>
+                    </div>
+                  </div>
+                </a>
+                <a className="for-you__recommended--books-link">
+                  <figure className="book__image--wrapper">
+                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
+                  </figure>
+                  <div className="recommended__book--title">How to Talk to Anyone</div>
+                  <div className="recommended__book--author">Leil Lowndes</div>
+                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
+                  <div className="recommended__book--details-wrapper">
+                    <div className="recommended__book--details">
+                      <LuClock3 className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">03:22</div>
+                    </div>
+                    <div className="recommended__book--details">
+                      <FaRegStar className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">4.6</div>
+                    </div>
+                  </div>
+                </a>
+                <a className="for-you__recommended--books-link">
+                  <figure className="book__image--wrapper">
+                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
+                  </figure>
+                  <div className="recommended__book--title">How to Talk to Anyone</div>
+                  <div className="recommended__book--author">Leil Lowndes</div>
+                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
+                  <div className="recommended__book--details-wrapper">
+                    <div className="recommended__book--details">
+                      <LuClock3 className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">03:22</div>
+                    </div>
+                    <div className="recommended__book--details">
+                      <FaRegStar className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">4.6</div>
+                    </div>
+                  </div>
+                </a>
+                <a className="for-you__recommended--books-link">
+                  <figure className="book__image--wrapper">
+                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
+                  </figure>
+                  <div className="recommended__book--title">How to Talk to Anyone</div>
+                  <div className="recommended__book--author">Leil Lowndes</div>
+                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
+                  <div className="recommended__book--details-wrapper">
+                    <div className="recommended__book--details">
+                      <LuClock3 className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">03:22</div>
+                    </div>
+                    <div className="recommended__book--details">
+                      <FaRegStar className="recommended__book--details-icon" />
+                      <div className="recommended__book--details-text">4.6</div>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div className="container">
+              <div className="settings__login--wrapper">
+                <img className="settings__login--img" alt="login" src="/login.png" />
+                <div className="settings__login--text">Log in to your account to see your library.</div>
+                <button className="btn settings__login--btn" onClick={user ? handleLogout : () => setShowModal(true)}>Login</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+};

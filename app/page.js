@@ -27,7 +27,7 @@ export default function Home({ children }) {
 
   return (
     <main>
-      {showModal && <LoginModal onClose={() => setShowModal(false)} />}
+      {showModal && <LoginModal onClose={() => setShowModal(false)} redirectTo="/for-you" />}
       <nav className="nav">
         <div className="nav__wrapper">
           <figure className="nav__img--mask">
