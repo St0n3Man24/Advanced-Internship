@@ -1,0 +1,227 @@
+"use client";
+
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { CiBookmark } from "react-icons/ci";
+import { FaMagnifyingGlass, FaRegClock, FaRegStar } from "react-icons/fa6";
+import { FiLogOut } from "react-icons/fi";
+import { GoGear } from "react-icons/go";
+import { HiOutlineLightBulb } from "react-icons/hi";
+import { HiOutlineMicrophone, HiOutlineQuestionMarkCircle } from "react-icons/hi2";
+import { LuBookOpenText } from "react-icons/lu";
+import { PiHouseLine } from "react-icons/pi";
+import { RiBallPenLine } from "react-icons/ri";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
+
+export default function BookId() {
+  const [selectedBook, setSelectedBook] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const router = useRouter();
+  const { id } = useParams();
+
+  useEffect(() => {
+    async function getBook(id) {
+      try {
+        const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBook?id=${id}`)
+
+      setSelectedBook(data.data);
+
+      } catch (error) {
+        console.log("error retrieving book:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    if (id) {
+      getBook(id);
+    }
+  }, [id]);
+
+  if (loading) {
+    return <div>Loading book...</div>;
+  }
+
+  if (!selectedBook) {
+    return <div>Book not found.</div>
+  }
+
+  async function handleLogout() {
+    try {
+      await signOut(auth);
+
+      router.push("/");
+
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
+  return (
+    <main>
+      <div className="wrapper">
+        <nav className="search__bar">
+          <div className="search__wrapper">
+            <div className="search__empty"></div>
+            <div className="search__content">
+              <div className="search">
+                <div className="search__input--wrapper">
+                  <input
+                    className="search__input"
+                    placeholder="Search through books"
+                    type="text"
+                  />
+                  <button className="search__icon">
+                    <FaMagnifyingGlass />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nav>
+        <div className="sidebar">
+          <div className="sidebar__logo">
+            <img className="sidebar__img" alt="logo" src="/logo.png" />
+          </div>
+          <div className="sidebar__wrapper">
+            <div className="sidebar__top">
+              <Link className="sidebar__link--wrapper" href="/for-you">
+                <div className="sidebar__link--line active--tab"></div>
+                <div className="sidebar__icon--wrapper">
+                  <PiHouseLine className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">For you</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="/my-library">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <CiBookmark className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">My Library</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <RiBallPenLine className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Highlights</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <FaMagnifyingGlass className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Search</div>
+              </Link>
+            </div>
+            <div className="sidebar__bottom">
+              <Link className="sidebar__link--wrapper" href="/settings">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <GoGear className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Settings</div>
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <HiOutlineQuestionMarkCircle className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Help & Support</div>
+              </Link>
+              <Link 
+                className="sidebar__link--wrapper" 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLogout();
+                }}
+              >
+                <div className="sidebar__link--line"></div>
+                <div className="sidebar__icon--wrapper">
+                  <FiLogOut className="sidebar__icon" />
+                </div>
+                <div className="sidebar__link--text">Logout</div>
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="row">
+          <div className="container">
+          {selectedBook && (
+            <div className="inner__wrapper">
+              <div className="inner__book">
+                <div className="inner__book--title">
+                  {selectedBook.title}
+                </div>
+                <div className="inner__book--author">{selectedBook.author}</div>
+                <div className="inner__book--sub-title">
+                  {selectedBook.subTitle}
+                </div>
+                <div className="inner__book--wrapper">
+                  <div className="inner__book--description-wrapper">
+                    <div className="inner__book--description">
+                        <FaRegStar className="inner__book--icon" />
+                      <div className="inner__book--overall-rating">{selectedBook.averageRating}&nbsp;</div>
+                      <div className="inner__book--total-rating">({selectedBook.totalRating}&nbsp;ratings)</div>
+                    </div>
+                    <div className="inner__book--description">
+                        <FaRegClock className="inner__book--icon" />
+                      <div className="inner__book--duration">03:24</div>
+                    </div>
+                    <div className="inner__book--description">
+                        <HiOutlineMicrophone className="inner__book--icon" />
+
+                      <div className="inner__book--type">{selectedBook.type}</div>
+                    </div>
+                    <div className="inner__book--description">
+                        <HiOutlineLightBulb className="inner__book--icon" />
+                      <div className="inner__book--key-ideas">{selectedBook.keyIdeas} Key ideas</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="inner__book--read-wrapper">
+                  <button className="inner__book--read-btn">
+                      <LuBookOpenText className="inner__book--read-icon" />
+                    <div className="inner__book-read-text">Read</div>
+                  </button>
+                  <button className="inner__book--read-btn">
+                      <HiOutlineMicrophone className="inner__book--read-icon" />
+                    <div className="inner__book-read-text">Listen</div>
+                  </button>
+                </div>
+                <div className="inner__book--bookmark">
+                    <CiBookmark className="inner__book--bookmark-icon" />
+                  <div className="inner__book--bookmark-text">Add title to My Library</div>
+                </div>
+                <div className="inner__book--secondary-title">What's it about?</div>
+                <div className="inner__book--tags-wrapper">
+                  <div className="inner__book--tags">{selectedBook.tags}</div>
+                  <div className="inner__book--tags">{selectedBook.tags}</div>
+                </div>
+                <div className="inner__book--book-description">
+                  {selectedBook.bookDescription}
+                </div>
+                <h2 className="inner__book--secondary-title">About the author</h2>
+                <div className="inner__book--author-description">
+                  {selectedBook.authorDescription}
+                </div>
+              </div>
+              <div className="inner__book--img-wrapper">
+                <figure className="inner__book--image-wrapper">
+                  <img className="book__image" src={selectedBook.imageLink} />
+                </figure>
+              </div>
+            </div>
+          )}
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+};

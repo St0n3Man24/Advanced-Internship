@@ -14,15 +14,23 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import Link from "next/link";
 
 export default function ForYou() {
   const [recommendedBooks, setRecommendedBooks] = useState([]);
   const [suggestedBooks, setSuggestedBooks] = useState([]);
+  const [selectedBook, setSelectedBook] = useState([]);
 
 
   const router = useRouter();
 
   useEffect(() => {
+    async function selectedBook() {
+      const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=selected`);
+      setSelectedBook(data.data);
+    };
+    selectedBook();
+
     async function recommendedBooks() {
       const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=recommended`);
       setRecommendedBooks(data.data);
@@ -71,55 +79,55 @@ export default function ForYou() {
         </nav>
         <div className="sidebar">
           <div className="sidebar__logo">
-            <img className="sidebar__img" alt="logo" src="logo.png" />
+            <img className="sidebar__img" alt="logo" src="/logo.png" />
           </div>
           <div className="sidebar__wrapper">
             <div className="sidebar__top">
-              <a className="sidebar__link--wrapper" href="">
+              <Link className="sidebar__link--wrapper" href="/for-you">
                 <div className="sidebar__link--line active--tab"></div>
                 <div className="sidebar__icon--wrapper">
                   <PiHouseLine className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">For you</div>
-              </a>
-              <a className="sidebar__link--wrapper" href="">
+              </Link>
+              <Link className="sidebar__link--wrapper" href="/my-library">
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <CiBookmark className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">My Library</div>
-              </a>
-              <a className="sidebar__link--wrapper" href="">
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <RiBallPenLine className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">Highlights</div>
-              </a>
-              <a className="sidebar__link--wrapper" href="">
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <FaMagnifyingGlass className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">Search</div>
-              </a>
+              </Link>
             </div>
             <div className="sidebar__bottom">
-              <a className="sidebar__link--wrapper" href="">
+              <Link className="sidebar__link--wrapper" href="/settings">
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <GoGear className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">Settings</div>
-              </a>
-              <a className="sidebar__link--wrapper" href="">
+              </Link>
+              <Link className="sidebar__link--wrapper" href="">
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <HiOutlineQuestionMarkCircle className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">Help & Support</div>
-              </a>
-              <a 
+              </Link>
+              <Link 
                 className="sidebar__link--wrapper" 
                 href="#" 
                 onClick={(e) => {
@@ -132,7 +140,7 @@ export default function ForYou() {
                   <FiLogOut className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">Logout</div>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -140,31 +148,36 @@ export default function ForYou() {
           <div className="container">
             <div className="for-you__wrapper">
               <div className="for-you__title">Selected Just For You</div>
-              <a className="selected__book" href="">
-                <div className="selected__book--sub-title">
-                  How Constant Innovation Creates Radically Successful Businesses
-                </div>
-                <div className="selected__book--line"></div>
-                <div className="selected__book--content">
-                  <figure className="book__image--wrapper">
-                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fthe-lean-startup.png?alt=media&token=087bb342-71d9-4c07-8b0d-4dd1f06a5aa2" alt="book" />
-                  </figure>
-                  <div className="selected__book--text">
-                    <div className="selected__book--title">The Lean Startup</div>
-                    <div className="selected__book--author">Eric Ries</div>
-                    <div className="selected__book--duration-wrapper">
-                      <FaCirclePlay     className="selected__book--duration-icon" />
-                      <div className="selected__book--duration">3 min 23 secs</div>
+              {selectedBook.map((book) => (
+                <Link className="selected__book" href={`/book/${book.id}`} key={book.id}>
+                  <div className="selected__book--sub-title">
+                    {book.subTitle}
+                  </div>
+                  <div className="selected__book--line"></div>
+                  <div className="selected__book--content">
+                    <figure className="book__image--wrapper">
+                      <img className="book__image" src={book.imageLink} alt="book" />
+                    </figure>
+                    <div className="selected__book--text">
+                      <div className="selected__book--title">{book.title}</div>
+                      <div className="selected__book--author">{book.author}</div>
+                      <div className="selected__book--duration-wrapper">
+                        <FaCirclePlay     className="selected__book--duration-icon" />
+                        <div className="selected__book--duration">3 min 23 secs</div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </a>
+                </Link>
+              ))}
               <section className="recommended">
                 <div className="for-you__title">Recommended For You</div>
                 <div className="for-you__sub-title">We think you'll like these</div>
                 <div className="for-you__recommended--books">
                   {recommendedBooks.slice(0, 5).map((book) => (
-                    <a className="for-you__recommended--books-link" href="/" key={book.id}>
+                    <Link className="for-you__recommended--books-link" href={`/book/${book.id}`} key={book.id}>
+                      {book.subscriptionRequired && (
+                        <div className="book__subscription">Premium</div>
+                      )}
                       <figure className="book__image--wrapper">
                         <img className="book__image" src={book.imageLink} alt="book" />
                       </figure>
@@ -191,7 +204,7 @@ export default function ForYou() {
                           </div>
                         </div>
                       </div>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </section>
@@ -200,7 +213,10 @@ export default function ForYou() {
                 <div className="for-you__sub-title">Browse these books</div>
                 <div className="for-you__recommended--books">
                   {suggestedBooks.slice(0, 5).map((book) => (
-                    <a className="for-you__recommended--books-link" href="/" key={book.id}>
+                    <Link className="for-you__recommended--books-link" href={`/book/${book.id}`} key={book.id}>
+                      {book.subscriptionRequired && (
+                        <div className="book__subscription">Premium</div>
+                      )}
                       <figure className="book__image--wrapper">
                         <img className="book__image" src={book.imageLink} alt="book" />
                       </figure>
@@ -228,7 +244,7 @@ export default function ForYou() {
                           </div>
                         </div>
                       </div>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </section>
