@@ -19,6 +19,7 @@ import { doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "firebase/fi
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 import { IoBookmark, IoBookmarkOutline } from "react-icons/io5";
+import { TbRewindBackward10, TbRewindForward10 } from "react-icons/tb";
 
 export default function BookId() {
   const [selectedBook, setSelectedBook] = useState(null);
