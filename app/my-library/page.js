@@ -11,12 +11,17 @@ import Link from "next/link";
 import { LuClock3 } from "react-icons/lu";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import LoginModal from "@/components/LoginModal";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export default function MyLibrary() {
   const [showModal, setShowModal] = useState(false);
+  const [savedBooks, setSavedBooks] = useState([]);
+  const [loadingState, setLoadingState] = useState(true);
+
   const { user, loading } = useAuth();
 
   async function handleLogout() {
@@ -26,6 +31,43 @@ export default function MyLibrary() {
       console.error("Logout error:", error);
     }
   }
+
+  useEffect(() => {
+    if (loading) return;
+
+    if (!user) {
+      setSavedBooks([]);
+      setLoadingState(false);
+      return;
+    }
+
+    setLoadingState(true);
+
+    const libraryRef = collection(
+      db,
+      "users",
+      user.uid,
+      "library"
+    );
+
+    const unsubscribe = onSnapshot(libraryRef, (snapshot) => {
+      const books = snapshot.docs.map((doc) => ({
+        ...doc.data(),
+        id: doc.id
+      }));
+
+      setSavedBooks(books);
+      setLoadingState(false);
+    },
+    (error) => {
+      console.error("Error retrieving saved books:", error);
+      setLoadingState(false);
+    }
+  );
+
+    return () => unsubscribe();
+
+  }, [user]);
 
   return (
     <main>
@@ -123,11 +165,50 @@ export default function MyLibrary() {
           ) : user ? (
             <div className="container">
               <div className="for-you__title">Saved Books</div>
-              <div className="for-you__sub-title">0 items</div>
-              <div className="finished__books--wrapper">
-                <div className="finished__books--title">Save your favorite books here!</div>
-                <div className="finished__books--sub-title">When you save a book, it will appear here.</div>
-              </div>
+              <div className="for-you__sub-title">{savedBooks.length} items</div>
+              {loadingState ? (
+                <div className="for-you__recommended--books">
+                  <div className="for-you__recommended--books-link">
+                    <figure className="book__image--wrapper">
+                      <img className="book__image-skeleton" />
+                    </figure>
+                    <div className="recommended__book--title-skeleton"></div>
+                    <div className="recommended__book--author-skelton"></div>
+                    <div className="recommended__book--sub-title-skeleton"></div>
+                    <div className="recommended__book--details-wrapper">
+                      <div className="recommended__book--details-skeleton"></div>
+                    </div>
+                  </div>
+                </div>
+              ) : savedBooks.length === 0 ? (
+                <div className="finished__books--wrapper">
+                  <div className="finished__books--title">Save your favorite books here!</div>
+                  <div className="finished__books--sub-title">When you save a book, it will appear here.</div>
+                </div>
+              ) : (
+                <div className="for-you__recommended--books">
+                  {savedBooks.map((book) => (
+                    <Link className="for-you__recommended--books-link" href={`/book/${book.id}`} key={book.id}>
+                      <figure className="book__image--wrapper">
+                        <img className="book__image" src={book.imageLink} alt={book.title} />
+                      </figure>
+                      <div className="recommended__book--title">{book.title}</div>
+                      <div className="recommended__book--author">{book.author}</div>
+                      <div className="recommended__book--sub-title">{book.subTitle}</div>
+                      <div className="recommended__book--details-wrapper">
+                        <div className="recommended__book--details">
+                          <LuClock3 className="recommended__book--details-icon" />
+                          <div className="recommended__book--details-text">03:22</div>
+                        </div>
+                        <div className="recommended__book--details">
+                          <FaRegStar className="recommended__book--details-icon" />
+                          <div className="recommended__book--details-text">{book.averageRating}</div>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
               <div className="for-you__title">Finished</div>
               <div className="for-you__sub-title">14 items</div>
               <div className="for-you__recommended--books">
@@ -228,7 +309,12 @@ export default function MyLibrary() {
               <div className="settings__login--wrapper">
                 <img className="settings__login--img" alt="login" src="/login.png" />
                 <div className="settings__login--text">Log in to your account to see your library.</div>
-                <button className="btn settings__login--btn" onClick={user ? handleLogout : () => setShowModal(true)}>Login</button>
+                <button 
+                  className="btn settings__login--btn" 
+                  onClick={() => setShowModal(true)}
+                >
+                  Login
+                </button>
               </div>
             </div>
           )}

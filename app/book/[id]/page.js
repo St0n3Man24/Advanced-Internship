@@ -2,7 +2,6 @@
 
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { CiBookmark } from "react-icons/ci";
 import { FaMagnifyingGlass, FaRegClock, FaRegStar } from "react-icons/fa6";
 import { FiLogOut } from "react-icons/fi";
 import { GoGear } from "react-icons/go";
@@ -16,13 +15,19 @@ import Link from "next/link";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+import { doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useAuth } from "@/components/AuthProvider";
+import { IoBookmark, IoBookmarkOutline } from "react-icons/io5";
 
 export default function BookId() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [addToLibrary, setAddToLibrary] = useState(false);
 
   const router = useRouter();
   const { id } = useParams();
+  const { user } = useAuth();
 
   useEffect(() => {
     async function getBook(id) {
@@ -43,6 +48,25 @@ export default function BookId() {
     }
   }, [id]);
 
+  useEffect(() => {
+    if (!user || !id) return;
+
+    const bookRef = doc(
+      db,
+      "users",
+      user.uid,
+      "library",
+      String(id)
+    );
+
+    const unsubscribe = onSnapshot(bookRef, (snapshop) => {
+      setAddToLibrary(snapshop.exists());
+    });
+
+    return () => unsubscribe();
+
+  }, [user, id]);
+
   if (loading) {
     return <div>Loading book...</div>;
   }
@@ -59,6 +83,36 @@ export default function BookId() {
 
     } catch (error) {
       console.error("Logout error:", error);
+    }
+  };
+
+  async function handleAddToLibrary() {
+    if (!user) {
+      alert("Please log in to save books.");
+      return;
+    }
+
+    try {
+      const bookRef = doc(
+        db,
+        "users",
+        user.uid,
+        "library",
+        String(id)
+      );
+
+      if (addToLibrary) {
+        // Remove book from library
+        await deleteDoc(bookRef);
+      } else {
+        // Add book to library
+        await setDoc(bookRef, {
+          ...selectedBook,
+          savedAt: serverTimestamp()
+        });
+      }
+    } catch (error) {
+      console.log("Error updating library:", error);
     }
   };
 
@@ -100,7 +154,7 @@ export default function BookId() {
               <Link className="sidebar__link--wrapper" href="/my-library">
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
-                  <CiBookmark className="sidebar__icon" />
+                  <IoBookmarkOutline className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">My Library</div>
               </Link>
@@ -195,14 +249,28 @@ export default function BookId() {
                     <div className="inner__book-read-text">Listen</div>
                   </button>
                 </div>
-                <div className="inner__book--bookmark">
-                    <CiBookmark className="inner__book--bookmark-icon" />
-                  <div className="inner__book--bookmark-text">Add title to My Library</div>
+                <div 
+                  className="inner__book--bookmark" 
+                  onClick={handleAddToLibrary}
+                >
+                  {addToLibrary ? (
+                    <IoBookmark className="inner__book--bookmark-icon" />
+                  ) : (
+                    <IoBookmarkOutline className="inner__book--bookmark-icon" />
+                  )}
+                  <div className="inner__book--bookmark-text">
+                    {addToLibrary
+                      ? "Remove book from Library" 
+                      : "Add book to Library"
+                    }
+                  </div>
                 </div>
                 <div className="inner__book--secondary-title">What's it about?</div>
                 <div className="inner__book--tags-wrapper">
-                  <div className="inner__book--tags">{selectedBook.tags}</div>
-                  <div className="inner__book--tags">{selectedBook.tags}</div>
+                  <div className="inner__book--tags">{selectedBook.tags[0]}</div>
+                  {selectedBook.tags[1] && (
+                    <div className="inner__book--tags">{selectedBook.tags[1]}</div>
+                  )}
                 </div>
                 <div className="inner__book--book-description">
                   {selectedBook.bookDescription}
