@@ -50,6 +50,8 @@ export default function MyLibrary() {
       "library"
     );
 
+    let timer;
+
     const unsubscribe = onSnapshot(libraryRef, (snapshot) => {
       const books = snapshot.docs.map((doc) => ({
         ...doc.data(),
@@ -57,7 +59,11 @@ export default function MyLibrary() {
       }));
 
       setSavedBooks(books);
-      setLoadingState(false);
+      clearTimeout(timer);
+
+      timer = setTimeout(() => {
+        setLoadingState(false);
+      }, 1000);
     },
     (error) => {
       console.error("Error retrieving saved books:", error);
@@ -65,9 +71,12 @@ export default function MyLibrary() {
     }
   );
 
-    return () => unsubscribe();
+  return () => {
+    unsubscribe();
+    clearTimeout(timer);
+  }
 
-  }, [user]);
+  }, [user, loading]);
 
   return (
     <main>
@@ -161,25 +170,37 @@ export default function MyLibrary() {
         </div>
         <div className="row">
           {loading ? (
-            <div>Loading...</div>
+            <div className="for-you__recommended--books">
+              <div className="for-you__recommended--books-link">
+                <figure className="book__image--wrapper">
+                  <div className="book__image-skeleton"></div>
+                </figure>
+                <div className="recommended__book--title-skeleton"></div>
+                <div className="recommended__book--author-skeleton"></div>
+                <div className="recommended__book--sub-title-skeleton"></div>
+                <div className="recommended__book--details-wrapper">
+                  <div className="recommended__book--details-skeleton"></div>
+                </div>
+              </div>
+            </div>
           ) : user ? (
             <div className="container">
               <div className="for-you__title">Saved Books</div>
               <div className="for-you__sub-title">{savedBooks.length} items</div>
               {loadingState ? (
-                <div className="for-you__recommended--books">
-                  <div className="for-you__recommended--books-link">
-                    <figure className="book__image--wrapper">
-                      <img className="book__image-skeleton" />
-                    </figure>
-                    <div className="recommended__book--title-skeleton"></div>
-                    <div className="recommended__book--author-skelton"></div>
-                    <div className="recommended__book--sub-title-skeleton"></div>
-                    <div className="recommended__book--details-wrapper">
-                      <div className="recommended__book--details-skeleton"></div>
+                  <div className="for-you__recommended--books">
+                    <div className="for-you__recommended--books-link">
+                      <figure className="book__image--wrapper">
+                        <div className="book__image-skeleton"></div>
+                      </figure>
+                      <div className="recommended__book--title-skeleton"></div>
+                      <div className="recommended__book--author-skeleton"></div>
+                      <div className="recommended__book--sub-title-skeleton"></div>
+                      <div className="recommended__book--details-wrapper">
+                        <div className="recommended__book--details-skeleton"></div>
+                      </div>
                     </div>
                   </div>
-                </div>
               ) : savedBooks.length === 0 ? (
                 <div className="finished__books--wrapper">
                   <div className="finished__books--title">Save your favorite books here!</div>
@@ -212,78 +233,6 @@ export default function MyLibrary() {
               <div className="for-you__title">Finished</div>
               <div className="for-you__sub-title">14 items</div>
               <div className="for-you__recommended--books">
-                <a className="for-you__recommended--books-link">
-                  <figure className="book__image--wrapper">
-                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
-                  </figure>
-                  <div className="recommended__book--title">How to Talk to Anyone</div>
-                  <div className="recommended__book--author">Leil Lowndes</div>
-                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
-                  <div className="recommended__book--details-wrapper">
-                    <div className="recommended__book--details">
-                      <LuClock3 className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">03:22</div>
-                    </div>
-                    <div className="recommended__book--details">
-                      <FaRegStar className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">4.6</div>
-                    </div>
-                  </div>
-                </a>
-                <a className="for-you__recommended--books-link">
-                  <figure className="book__image--wrapper">
-                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
-                  </figure>
-                  <div className="recommended__book--title">How to Talk to Anyone</div>
-                  <div className="recommended__book--author">Leil Lowndes</div>
-                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
-                  <div className="recommended__book--details-wrapper">
-                    <div className="recommended__book--details">
-                      <LuClock3 className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">03:22</div>
-                    </div>
-                    <div className="recommended__book--details">
-                      <FaRegStar className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">4.6</div>
-                    </div>
-                  </div>
-                </a>
-                <a className="for-you__recommended--books-link">
-                  <figure className="book__image--wrapper">
-                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
-                  </figure>
-                  <div className="recommended__book--title">How to Talk to Anyone</div>
-                  <div className="recommended__book--author">Leil Lowndes</div>
-                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
-                  <div className="recommended__book--details-wrapper">
-                    <div className="recommended__book--details">
-                      <LuClock3 className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">03:22</div>
-                    </div>
-                    <div className="recommended__book--details">
-                      <FaRegStar className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">4.6</div>
-                    </div>
-                  </div>
-                </a>
-                <a className="for-you__recommended--books-link">
-                  <figure className="book__image--wrapper">
-                    <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
-                  </figure>
-                  <div className="recommended__book--title">How to Talk to Anyone</div>
-                  <div className="recommended__book--author">Leil Lowndes</div>
-                  <div className="recommended__book--sub-title">92 Little Tricks for Big Success in Relationships</div>
-                  <div className="recommended__book--details-wrapper">
-                    <div className="recommended__book--details">
-                      <LuClock3 className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">03:22</div>
-                    </div>
-                    <div className="recommended__book--details">
-                      <FaRegStar className="recommended__book--details-icon" />
-                      <div className="recommended__book--details-text">4.6</div>
-                    </div>
-                  </div>
-                </a>
                 <a className="for-you__recommended--books-link">
                   <figure className="book__image--wrapper">
                     <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" alt="book" />
