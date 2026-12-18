@@ -1332,6 +1332,7 @@ button:disabled {
   cursor: pointer;
   outline: none;
   appearance: none;
+  background: linear-gradient(to right, rgb(43, 217, 124) 0% rgb(109, 120, 125) 0%);
 }
 
 @media (max-width: 768px) {
