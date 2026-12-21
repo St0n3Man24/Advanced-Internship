@@ -89,7 +89,7 @@ export default function Player() {
               </Link>
             </div>
             <div className="sidebar__bottom">
-              <Link className="sidebar__link--wrapper" href="/settings">
+              <Link className="sidebar__link--wrapper" href="/Settings">
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <GoGear className="sidebar__icon" />
