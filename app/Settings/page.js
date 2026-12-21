@@ -127,7 +127,8 @@ export default function Settings({ redirectTo }) {
               <div className="section__title page__title">Settings</div>
               <div className="setting__content">
                 <div className="settings__sub-title">Your Subscription Plan</div>
-                <div className="settings__text">premium-plus</div>
+                <div className="settings__text">basic</div>
+                <Link className="btn settings__upgrade--btn" href="/choose-plan">Upgrade to Premium</Link>
               </div>
               <div className="setting__content">
                 <div className="settings__sub-title">Email</div>

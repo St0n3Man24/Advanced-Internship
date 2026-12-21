@@ -1390,6 +1390,10 @@ button:disabled {
   color: #032b41;
 }
 
+.btn.settings__upgrade--btn {
+  width: fit-content;
+}
+
 @media (max-width: 768px) {
   .landing__content {
     display: flex;
