@@ -14,6 +14,9 @@ import { useParams } from "next/navigation";
 import { GoGear } from "react-icons/go";
 import { TbRewindBackward10, TbRewindForward10 } from "react-icons/tb";
 import { IoMdPlay } from "react-icons/io";
+import { useAuth } from "@/components/AuthProvider";
+import { db } from "@/lib/firebase";
+import { doc, setDoc, serverTimestamp} from "firebase/firestore";
 
 export default function Player() {
   const [selectedBook, setSelectedBook] = useState(null);
@@ -22,8 +25,8 @@ export default function Player() {
   const [duration, setDuration] = useState(0);
 
   const audioRef = useRef(null);
-
   const { id } = useParams();
+  const { user } = useAuth();
 
   useEffect(() => {
     async function getBook(id) {
@@ -34,6 +37,20 @@ export default function Player() {
 
     getBook(id);
   }, [id])
+
+  async function handleAudioEnded() {
+    setAudioPlaying(false);
+    if (!user || !selectedBook) return;
+    try {
+      await setDoc(doc(db, "users", user.uid, "finished", id), {
+        ...selectedBook,
+        id: id,
+        finishedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      console.error("Error saving finished book:", error);
+    }
+  };
 
   function handlePlayPause() {
     if (audioPlaying) {
@@ -165,7 +182,7 @@ export default function Player() {
                 onPause={() => setAudioPlaying(false)}
                 onTimeUpdate={(e) => setCurrentTime(e.target.currentTime)} 
                 onLoadedMetadata={(e) => setDuration(e.target.duration)}
-                onEnded={() => setAudioPlaying(false)} 
+                onEnded={handleAudioEnded} 
               />
               <div className="audio__track--wrapper">
                 <figure className="audio__track--image-mask">
