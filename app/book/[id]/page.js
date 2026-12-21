@@ -241,14 +241,14 @@ export default function BookId() {
                   </div>
                 </div>
                 <div className="inner__book--read-wrapper">
-                  <button className="inner__book--read-btn">
+                  <Link className="inner__book--read-btn" href={`/player/${selectedBook.id}`}>
                       <LuBookOpenText className="inner__book--read-icon" />
                     <div className="inner__book-read-text">Read</div>
-                  </button>
-                  <button className="inner__book--read-btn">
+                  </Link>
+                  <Link className="inner__book--read-btn" href={`/player/${selectedBook.id}`}>
                       <HiOutlineMicrophone className="inner__book--read-icon" />
                     <div className="inner__book-read-text">Listen</div>
-                  </button>
+                  </Link>
                 </div>
                 <div 
                   className="inner__book--bookmark" 

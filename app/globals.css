@@ -1322,6 +1322,7 @@ button:disabled {
 .audio__time {
   color: white;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .audio__progress--bar {
@@ -1332,7 +1333,27 @@ button:disabled {
   cursor: pointer;
   outline: none;
   appearance: none;
-  background: linear-gradient(to right, rgb(43, 217, 124) 0% rgb(109, 120, 125) 0%);
+  -webkit-appearance: none;
+  background: #6b787b;
+}
+
+.audio__progress--bar::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #2bd97c;
+  cursor: pointer;
+}
+
+.audio__progress--bar::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background-color: #2bd97c;
+  cursor: pointer;
 }
 
 /* SETTINGS */

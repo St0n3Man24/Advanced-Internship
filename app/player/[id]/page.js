@@ -8,7 +8,7 @@ import { PiHouseLine } from "react-icons/pi";
 import { RiBallPenLine } from "react-icons/ri";
 import Link from "next/link";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { FaRegPauseCircle } from "react-icons/fa";
 import { useParams } from "next/navigation";
 import { GoGear } from "react-icons/go";
@@ -18,6 +18,10 @@ import { IoMdPlay } from "react-icons/io";
 export default function Player() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  const audioRef = useRef(null);
 
   const { id } = useParams();
 
@@ -30,6 +34,31 @@ export default function Player() {
 
     getBook(id);
   }, [id])
+
+  function handlePlayPause() {
+    if (audioPlaying) {
+      audioRef.current.pause();
+      setAudioPlaying(false);
+    } else {
+      audioRef.current.play();
+      setAudioPlaying(true);
+    }
+  };
+
+  function handleProgressChange(e) {
+    const newTime = Number(e.target.value);
+    setCurrentTime(newTime);
+    if (audioRef.current) {
+      audioRef.current.currentTime = newTime;
+    }
+  };
+
+  function formatTime(time) {
+    if (!Number.isFinite(time)) return "00:00";
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  };
 
   return (
     <main>
@@ -120,50 +149,74 @@ export default function Player() {
             </div>
           </div>
         </div>
-        <div className="summary">
-          <div className="audio__book--summary">
-            <div className="audio__book--summary-title">Can't Hurt Me</div>
-            <div className="audio__book--summary-text">
-              Here is where the book summary will go.
+        {selectedBook && (
+          <div className="summary">
+            <div className="audio__book--summary">
+              <div className="audio__book--summary-title">{selectedBook.title}</div>
+              <div className="audio__book--summary-text">
+                {selectedBook.summary}
+              </div>
             </div>
-          </div>
-          <div className="audio__wrapper">
-            <audio src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Faudios%2Fhow-to-talk-to-anyone.mp3?alt=media&token=30173e56-fbe6-4162-8184-64d24dc480ac"></audio>
-            <div className="audio__track--wrapper">
-              <figure className="audio__track--image-mask">
-                <figure className="book__image-wrapper">
-                  <img className="book__image" src="https://firebasestorage.googleapis.com/v0/b/summaristt.appspot.com/o/books%2Fimages%2Fhow-to-talk-to-anyone.png?alt=media&token=48f77463-a093-42b4-8f1f-82fa4edd044c" />
+            <div className="audio__wrapper">
+              <audio 
+                src={selectedBook.audioLink} 
+                ref={audioRef} 
+                onPlay={() => setAudioPlaying(true)}
+                onPause={() => setAudioPlaying(false)}
+                onTimeUpdate={(e) => setCurrentTime(e.target.currentTime)} 
+                onLoadedMetadata={(e) => setDuration(e.target.duration)}
+                onEnded={() => setAudioPlaying(false)} 
+              />
+              <div className="audio__track--wrapper">
+                <figure className="audio__track--image-mask">
+                  <figure className="book__image-wrapper">
+                    <img className="book__image" src={selectedBook.imageLink} />
+                  </figure>
                 </figure>
-              </figure>
-              <div className="audio__track--details-wrapper">
-                <div className="audio__track--title">How to Talk to Anyone</div>
-                <div className="audio__track--author">Leil Lowndes</div>
+                <div className="audio__track--details-wrapper">
+                  <div className="audio__track--title">{selectedBook.title}</div>
+                  <div className="audio__track--author">{selectedBook.author}</div>
+                </div>
               </div>
-            </div>
-            <div className="audio__controls--wrapper">
-              <div className="audio__controls">
-                <button className="audio__controls--btn">
-                  <TbRewindBackward10 className="audio__controls--icon" />
-                </button>
-                <button className="audio__controls--btn audio__controls--btn-play" onClick={() => setAudioPlaying()}>
-                  {audioPlaying ? (
-                    <FaRegPauseCircle className="audio__controls--play-icon" />
-                  ) : (
-                    <IoMdPlay className="audio__controls--play-icon" />
-                  )}
-                </button>
-                <button className="audio__controls--btn">
-                  <TbRewindForward10  className="audio__controls--icon" />
-                </button>
+              <div className="audio__controls--wrapper">
+                <div className="audio__controls">
+                  <button className="audio__controls--btn">
+                    <TbRewindBackward10 className="audio__controls--icon" />
+                  </button>
+                  <button className="audio__controls--btn audio__controls--btn-play" onClick={handlePlayPause}>
+                    {audioPlaying ? (
+                      <FaRegPauseCircle className="audio__controls--play-icon" />
+                    ) : (
+                      <IoMdPlay className="audio__controls--play-icon" />
+                    )}
+                  </button>
+                  <button className="audio__controls--btn">
+                    <TbRewindForward10  className="audio__controls--icon" />
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="audio__progress--wrapper">
-              <div className="audio__time">00:00</div>
-              <input className="audio__progress--bar" type="range" value="0" />
-              <div className="audio__time">03:22</div>
+              <div className="audio__progress--wrapper">
+                <div className="audio__time">{formatTime(currentTime)}</div>
+                <input 
+                  className="audio__progress--bar" type="range" 
+                  min="0" 
+                  max={duration || 0} 
+                  step="1" 
+                  value={currentTime} 
+                  onChange={handleProgressChange} 
+                  style={{
+                    background: `linear-gradient(to right, #2bd97c ${
+                      duration ? (currentTime / duration) * 100 : 0
+                    }%, #6d787d ${
+                      duration ? (currentTime / duration) * 100 : 0
+                    }%)`
+                  }} 
+                />
+                <div className="audio__time">{formatTime(duration)}</div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </main>
   );

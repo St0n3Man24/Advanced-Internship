@@ -11,7 +11,7 @@ import { FaCirclePlay } from "react-icons/fa6";
 import { LuClock3 } from "react-icons/lu";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import Link from "next/link";
@@ -21,8 +21,8 @@ export default function ForYou() {
   const [suggestedBooks, setSuggestedBooks] = useState([]);
   const [selectedBook, setSelectedBook] = useState([]);
 
-
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     async function selectedBook() {
@@ -84,14 +84,14 @@ export default function ForYou() {
           <div className="sidebar__wrapper">
             <div className="sidebar__top">
               <Link className="sidebar__link--wrapper" href="/for-you">
-                <div className="sidebar__link--line active--tab"></div>
+                <div className={`sidebar__link--line ${pathname === "/for-you" ? "active--tab" : ""}`}></div>
                 <div className="sidebar__icon--wrapper">
                   <PiHouseLine className="sidebar__icon" />
                 </div>
                 <div className="sidebar__link--text">For you</div>
               </Link>
               <Link className="sidebar__link--wrapper" href="/my-library">
-                <div className="sidebar__link--line"></div>
+                <div className={`sidebar__link--line ${pathname === "/my-library" ? "active--tab" : ""}`}></div>
                 <div className="sidebar__icon--wrapper">
                   <CiBookmark className="sidebar__icon" />
                 </div>
@@ -114,7 +114,7 @@ export default function ForYou() {
             </div>
             <div className="sidebar__bottom">
               <Link className="sidebar__link--wrapper" href="/Settings">
-                <div className="sidebar__link--line"></div>
+                <div className={`sidebar__link--line ${pathname === "/Settings" ? "active--tab" : ""}`}></div>
                 <div className="sidebar__icon--wrapper">
                   <GoGear className="sidebar__icon" />
                 </div>
