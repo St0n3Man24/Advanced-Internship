@@ -181,7 +181,7 @@ export default function ChoosePlan({ pathname }) {
                   <div className="accordion__title">How does the free 7-day trial work?</div>
                   <SlArrowDown className={`accordion__icon ${showFaq === "first" && "accordion__icon--rotate"}`} />
                 </div>
-                <div className={showFaq === "first" ? "show" : "collapse"}>
+                <div className={`collapse ${showFaq === "first" && "show"}`}>
                   <div className="accordion__body">
                     Begin your complimentary 7-day trial with a Summarist annual membership. You are under no obligation to continue your subscription, and you will only be billed when the trial period expires. With Premium access, you can learn at your won pace and as frequently as you desire, and you may terminate your subscription prior to the conclusion of the 7-day free trial.
                   </div>
@@ -193,7 +193,7 @@ export default function ChoosePlan({ pathname }) {
                     Can I switch subscriptions from monthly to yearly, or yearly to monthly?</div>
                   <SlArrowDown className={`accordion__icon ${showFaq === "second" && "accordion__icon--rotate"}`} />
                 </div>
-                <div className={showFaq === "second" ? "show" : "collapse"}>
+                <div className={`collapse ${showFaq === "second" && "show"}`}>
                   <div className="accordion__body">
                     While an annual plan is active, it is not feasible to switch to a monthly plan. However, once the current month ends, transitioning from a monthly plan to an annual plan is an option.
                   </div>
@@ -204,7 +204,7 @@ export default function ChoosePlan({ pathname }) {
                   <div className="accordion__title">What's included in the Premium plan?</div>
                   <SlArrowDown className={`accordion__icon ${showFaq === "third" && "accordion__icon--rotate"}`} />
                 </div>
-                <div className={showFaq === "third" ? "show" : "collapse"}>
+                <div className={`collapse ${showFaq === "third" && "show"}`}>
                   <div className="accordion__body">
                     Premium membership provides you with the ultimate Summarist experience, including unrestricted entry to many best-selling books with high-quality audio, the ability to download titles for offline reading, and the option to send your reads to your Kindle.
                   </div>
@@ -215,7 +215,7 @@ export default function ChoosePlan({ pathname }) {
                   <div className="accordion__title">Can I cancel during my trial or subscription?</div>
                   <SlArrowDown className={`accordion__icon ${showFaq === "fourth" && "accordion__icon--rotate"}`} />
                 </div>
-                <div className={showFaq === "fourth" ? "show" : "collapse"}>
+                <div className={`collapse ${showFaq === "fourth" && "show"}`}>
                   <div className="accordion__body">
                     You will not be charged if you cancel your trial before its conclusion. While you will not have complete access to the entire Summarist library, you can still expand your knowledge with one curated book per day.
                   </div>
