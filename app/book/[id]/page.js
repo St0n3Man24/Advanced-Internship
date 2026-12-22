@@ -146,7 +146,7 @@ export default function BookId() {
           <div className="sidebar__wrapper">
             <div className="sidebar__top">
               <Link className="sidebar__link--wrapper" href="/for-you">
-                <div className="sidebar__link--line active--tab"></div>
+                <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <PiHouseLine className="sidebar__icon" />
                 </div>

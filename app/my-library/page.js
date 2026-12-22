@@ -138,7 +138,7 @@ export default function MyLibrary() {
             <div className="sidebar__top">
               <Link className="sidebar__link--wrapper" href="/for-you">
                 <div
-                  className={`sidebar__link--line ${pathname === "/for-you" ? "active--tab" : ""}`}
+                  className={`sidebar__link--line ${pathname === "/for-you" && "active--tab"}`}
                 ></div>
                 <div className="sidebar__icon--wrapper">
                   <PiHouseLine className="sidebar__icon" />
@@ -147,7 +147,7 @@ export default function MyLibrary() {
               </Link>
               <Link className="sidebar__link--wrapper" href="/my-library">
                 <div
-                  className={`sidebar__link--line ${pathname === "/my-library" ? "active--tab" : ""}`}
+                  className={`sidebar__link--line ${pathname === "/my-library" && "active--tab"}`}
                 ></div>
                 <div className="sidebar__icon--wrapper">
                   <CiBookmark className="sidebar__icon" />
@@ -172,7 +172,7 @@ export default function MyLibrary() {
             <div className="sidebar__bottom">
               <Link className="sidebar__link--wrapper" href="/Settings">
                 <div
-                  className={`sidebar__link--line ${pathname === "/Settings" ? "active--tab" : ""}`}
+                  className={`sidebar__link--line ${pathname === "/Settings" && "active--tab"}`}
                 ></div>
                 <div className="sidebar__icon--wrapper">
                   <GoGear className="sidebar__icon" />
