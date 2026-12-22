@@ -812,6 +812,12 @@ button:disabled {
   width: 40%;
 }
 
+.selected__book--sub-title-skeleton {
+  background-color: rgb(223, 223, 223);
+  width: 40%;
+  height: 72px;
+}
+
 .selected__book--line {
   width: 1px;
   background-color: #bac8ce;
@@ -849,10 +855,24 @@ button:disabled {
   margin-bottom: 8px;
 }
 
+.selected__book--title-skeleton {
+  background-color: rgb(223, 223, 223);
+  margin-bottom: 8px;
+  width: 140px;
+  height: 24px;
+}
+
 .selected__book--author {
   font-size: 14px;
   color: #394547;
   margin-bottom: 16px;
+}
+
+.selected__book--author-skeleton {
+  background-color: rgb(223, 223, 223);
+  margin-bottom: 16px;
+  width: 100px;
+  height: 20px;
 }
 
 .selected__book--duration-wrapper {
@@ -873,6 +893,12 @@ button:disabled {
   font-size: 14px;
   font-weight: 500;
   color: #032b41;
+}
+
+.selected__book--duration-skeleton {
+  background-color: rgb(223, 223, 223);
+  width: 120px;
+  height: 20px;
 }
 
 .for-you__sub-title {
@@ -975,15 +1001,15 @@ button:disabled {
   color: #6b757b;
 }
 
-.recommended__book--details-skeleton {
-  background-color: rgb(223, 223, 223);
-  width: 120px;
-  height: 18px;
-}
-
 .recommended__book--details-icon {
   display: flex;
   width: 16px;
+  height: 16px;
+}
+
+.recommened__book--details-text-skeleton{
+  background-color: rgb(223, 223, 223);
+  width: 56px;
   height: 16px;
 }
 

@@ -21,9 +21,8 @@ import { usePathname } from "next/navigation";
 export default function MyLibrary() {
   const [showModal, setShowModal] = useState(false);
   const [savedBooks, setSavedBooks] = useState([]);
-  const [loadingState, setLoadingState] = useState(true);
   const [finishedBooks, setFinishedBooks] = useState([]);
-  const [finishedLoading, setFinishedLoading] = useState(true);
+  const [booksLoading, setBooksLoading] = useState(true);
 
   const { user, loading } = useAuth();
   const pathname = usePathname();
@@ -42,19 +41,26 @@ export default function MyLibrary() {
     if (!user) {
       setSavedBooks([]);
       setFinishedBooks([]);
-      setLoadingState(false);
-      setFinishedLoading(false);
+      setBooksLoading(false);
       return;
     }
 
-    setLoadingState(true);
-    setFinishedLoading(true);
+    setBooksLoading(true);
 
     const libraryRef = collection(db, "users", user.uid, "library");
     const finishedRef = collection(db, "users", user.uid, "finished");
 
-    let savedTimer;
-    let finishedTimer;
+    let savedLoaded = false;
+    let finishedLoaded = false;
+    let loadingTimer = null;
+
+    function checkIfBothLoaded() {
+      if (savedLoaded && finishedLoaded && loadingTimer === null) {
+        loadingTimer = setTimeout(() => {
+          setBooksLoading(false);
+        }, 1000);
+      }
+    }
 
     const unsubscribe = onSnapshot(
       libraryRef,
@@ -65,15 +71,13 @@ export default function MyLibrary() {
         }));
 
         setSavedBooks(books);
-        clearTimeout(savedTimer);
-
-        savedTimer = setTimeout(() => {
-          setLoadingState(false);
-        }, 1000);
+        savedLoaded = true;
+        checkIfBothLoaded();
       },
       (error) => {
         console.error("Error retrieving saved books:", error);
-        setLoadingState(false);
+        savedLoaded = true;
+        checkIfBothLoaded();
       },
     );
 
@@ -86,24 +90,47 @@ export default function MyLibrary() {
         }));
 
         setFinishedBooks(books);
-        clearTimeout(finishedTimer);
-
-        finishedTimer = setTimeout(() => {
-          setFinishedLoading(false);
-        }, 1000);
+        finishedLoaded = true;
+        checkIfBothLoaded();
       },
       (error) => {
         console.error("Error retrieving finished books:", error);
+        finishedLoaded = true;
+        checkIfBothLoaded();
       },
     );
 
     return () => {
       unsubscribe();
       finishedUnsubscribe();
-      clearTimeout(savedTimer);
-      clearTimeout(finishedTimer);
+      if (loadingTimer !== null) {
+        clearTimeout(loadingTimer);
+      }
     };
   }, [user, loading]);
+
+  function renderBookSkeletons() {
+    return Array.from({ length: 5 }).map((_, index) => (
+      <div className="for-you__recommended--books-link" key={index}>
+        <figure className="book__image--wrapper">
+          <div className="book__image-skeleton"></div>
+        </figure>
+        <div className="recommended__book--title-skeleton"></div>
+        <div className="recommended__book--author-skeleton"></div>
+        <div className="recommended__book--sub-title-skeleton"></div>
+        <div className="recommended__book--details-wrapper">
+          <div className="recommended__book--details">
+            <LuClock3 className="recommended__book--details-icon" />
+            <div className="recommened__book--details-text-skeleton"></div>
+          </div>
+          <div className="recommended__book--details">
+            <FaRegStar className="recommended__book--details-icon" />
+            <div className="recommened__book--details-text-skeleton"></div>
+          </div>
+        </div>
+      </div>
+    ));
+  }
 
   return (
     <main>
@@ -203,36 +230,17 @@ export default function MyLibrary() {
             </div>
           </div>
         </div>
+
         <div className="row">
           {loading ? (
             <div className="container">
               <div className="for-you__title">Saved Books</div>
               <div className="for-you__recommended--books">
-                <div className="for-you__recommended--books-link">
-                  <figure className="book__image--wrapper">
-                    <div className="book__image-skeleton"></div>
-                  </figure>
-                  <div className="recommended__book--title-skeleton"></div>
-                  <div className="recommended__book--author-skeleton"></div>
-                  <div className="recommended__book--sub-title-skeleton"></div>
-                  <div className="recommended__book--details-wrapper">
-                    <div className="recommended__book--details-skeleton"></div>
-                  </div>
-                </div>
+                {renderBookSkeletons()}
               </div>
               <div className="for-you__title">Finished</div>
               <div className="for-you__recommended--books">
-                <div className="for-you__recommended--books-link">
-                  <figure className="book__image--wrapper">
-                    <div className="book__image-skeleton"></div>
-                  </figure>
-                  <div className="recommended__book--title-skeleton"></div>
-                  <div className="recommended__book--author-skeleton"></div>
-                  <div className="recommended__book--sub-title-skeleton"></div>
-                  <div className="recommended__book--details-wrapper">
-                    <div className="recommended__book--details-skeleton"></div>
-                  </div>
-                </div>
+                {renderBookSkeletons()}
               </div>
             </div>
           ) : user ? (
@@ -241,19 +249,9 @@ export default function MyLibrary() {
               <div className="for-you__sub-title">
                 {savedBooks.length} items
               </div>
-              {loadingState ? (
+              {booksLoading ? (
                 <div className="for-you__recommended--books">
-                  <div className="for-you__recommended--books-link">
-                    <figure className="book__image--wrapper">
-                      <div className="book__image-skeleton"></div>
-                    </figure>
-                    <div className="recommended__book--title-skeleton"></div>
-                    <div className="recommended__book--author-skeleton"></div>
-                    <div className="recommended__book--sub-title-skeleton"></div>
-                    <div className="recommended__book--details-wrapper">
-                      <div className="recommended__book--details-skeleton"></div>
-                    </div>
-                  </div>
+                  {renderBookSkeletons()}
                 </div>
               ) : savedBooks.length === 0 ? (
                 <div className="finished__books--wrapper">
@@ -310,19 +308,9 @@ export default function MyLibrary() {
               <div className="for-you__sub-title">
                 {finishedBooks.length} items
               </div>
-              {finishedLoading ? (
+              {booksLoading ? (
                 <div className="for-you__recommended--books">
-                  <div className="for-you__recommended--books-link">
-                    <figure className="book__image--wrapper">
-                      <div className="book__image-skeleton"></div>
-                    </figure>
-                    <div className="recommended__book--title-skeleton"></div>
-                    <div className="recommended__book--author-skeleton"></div>
-                    <div className="recommended__book--sub-title-skeleton"></div>
-                    <div className="recommended__book--details-wrapper">
-                      <div className="recommended__book--details-skeleton"></div>
-                    </div>
-                  </div>
+                  {renderBookSkeletons()}
                 </div>
               ) : finishedBooks.length === 0 ? (
                 <div className="finished__books--wrapper">

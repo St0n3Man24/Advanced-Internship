@@ -20,28 +20,40 @@ export default function ForYou() {
   const [recommendedBooks, setRecommendedBooks] = useState([]);
   const [suggestedBooks, setSuggestedBooks] = useState([]);
   const [selectedBook, setSelectedBook] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
+    setLoading(true);
+
     async function selectedBook() {
       const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=selected`);
       setSelectedBook(data.data);
     };
-    selectedBook();
+    setTimeout(() => {
+      selectedBook();
+      setLoading(false);
+    }, 1000)
 
     async function recommendedBooks() {
       const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=recommended`);
       setRecommendedBooks(data.data);
     };
-    recommendedBooks();
+    setTimeout(() => {
+      recommendedBooks();
+      setLoading(false);
+    }, 1000)
 
     async function suggestedBooks() {
       const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=suggested`);
       setSuggestedBooks(data.data);
     };
-    suggestedBooks();
+    setTimeout(() => {
+      suggestedBooks();
+      setLoading(false);
+    }, 1000)
   }, []);
 
   async function handleLogout() {
@@ -148,104 +160,170 @@ export default function ForYou() {
           <div className="container">
             <div className="for-you__wrapper">
               <div className="for-you__title">Selected Just For You</div>
-              {selectedBook.map((book) => (
-                <Link className="selected__book" href={`/book/${book.id}`} key={book.id}>
-                  <div className="selected__book--sub-title">
-                    {book.subTitle}
-                  </div>
+              {loading ? (
+                <div className="selected__book">
+                  <div className="selected__book--sub-title-skeleton"></div>
                   <div className="selected__book--line"></div>
                   <div className="selected__book--content">
-                    <figure className="book__image--wrapper">
-                      <img className="book__image" src={book.imageLink} alt="book" />
-                    </figure>
+                    <div className="book__image--wrapper">
+                      <div className="book__image-skeleton"></div>
+                    </div>
                     <div className="selected__book--text">
-                      <div className="selected__book--title">{book.title}</div>
-                      <div className="selected__book--author">{book.author}</div>
+                      <div className="selected__book--title-skeleton"></div>
+                      <div className="selected__book--author-skeleton"></div>
                       <div className="selected__book--duration-wrapper">
                         <FaCirclePlay     className="selected__book--duration-icon" />
-                        <div className="selected__book--duration">3 min 23 secs</div>
+                        <div className="selected__book--duration-skeleton"></div>
                       </div>
                     </div>
                   </div>
-                </Link>
-              ))}
+                </div>
+              ) : (
+                selectedBook.map((book) => (
+                  <Link className="selected__book" href={`/book/${book.id}`} key={book.id}>
+                    <div className="selected__book--sub-title">
+                      {book.subTitle}
+                    </div>
+                    <div className="selected__book--line"></div>
+                    <div className="selected__book--content">
+                      <figure className="book__image--wrapper">
+                        <img className="book__image" src={book.imageLink} alt="book" />
+                      </figure>
+                      <div className="selected__book--text">
+                        <div className="selected__book--title">{book.title}</div>
+                        <div className="selected__book--author">{book.author}</div>
+                        <div className="selected__book--duration-wrapper">
+                          <FaCirclePlay     className="selected__book--duration-icon" />
+                          <div className="selected__book--duration">3 min 23 secs</div>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                ))
+              )}
               <section className="recommended">
                 <div className="for-you__title">Recommended For You</div>
                 <div className="for-you__sub-title">We think you'll like these</div>
                 <div className="for-you__recommended--books">
-                  {recommendedBooks.slice(0, 5).map((book) => (
-                    <Link className="for-you__recommended--books-link" href={`/book/${book.id}`} key={book.id}>
-                      {book.subscriptionRequired && (
-                        <div className="book__subscription">Premium</div>
-                      )}
-                      <figure className="book__image--wrapper">
-                        <img className="book__image" src={book.imageLink} alt="book" />
-                      </figure>
-                      <div className="recommended__book--title">
-                        {book.title}
-                      </div>
-                      <div className="recommended__book--author">
-                        {book.author}
-                      </div>
-                      <div className="recommended__book--sub-title">
-                        {book.subTitle}
-                      </div>
-                      <div className="recommended__book--details-wrapper">
-                        <div className="recommended__book--details">
-                          <LuClock3 className="recommended__book--details-icon" />
-                          <div className="recommened__book--details-text">
-                            03:24
-                          </div>
+                  {loading ? (
+                    Array.from({ length: 5 }).map((_, index) => (
+                      <div className="for-you__recommended--books-link" key={index}>
+                        <div className="book__image--wrapper">
+                          <div className="book__image-skeleton"></div>
                         </div>
-                        <div className="recommended__book--details">
-                          <FaRegStar className="recommended__book--details-icon" />
-                          <div className="recommened__book--details-text">
-                            {book.averageRating}
+                        <div className="recommended__book--title-skeleton"></div>
+                        <div className="recommended__book--author-skeleton"></div>
+                        <div className="recommended__book--sub-title-skeleton"></div>
+                        <div className="recommended__book--details-wrapper">
+                          <div className="recommended__book--details">
+                            <LuClock3 className="recommended__book--details-icon" />
+                            <div className="recommened__book--details-text-skeleton"></div>
+                          <div className="recommended__book--details">
+                            <FaRegStar className="recommended__book--details-icon" />
+                            <div className="recommened__book--details-text-skeleton"></div>
+                          </div>
                           </div>
                         </div>
                       </div>
-                    </Link>
-                  ))}
+                    ))
+                  ) : (
+                    recommendedBooks.slice(0, 5).map((book) => (
+                      <Link className="for-you__recommended--books-link" href={`/book/${book.id}`} key={book.id}>
+                        {book.subscriptionRequired && (
+                          <div className="book__subscription">Premium</div>
+                        )}
+                        <figure className="book__image--wrapper">
+                          <img className="book__image" src={book.imageLink} alt="book" />
+                        </figure>
+                        <div className="recommended__book--title">
+                          {book.title}
+                        </div>
+                        <div className="recommended__book--author">
+                          {book.author}
+                        </div>
+                        <div className="recommended__book--sub-title">
+                          {book.subTitle}
+                        </div>
+                        <div className="recommended__book--details-wrapper">
+                          <div className="recommended__book--details">
+                            <LuClock3 className="recommended__book--details-icon" />
+                            <div className="recommened__book--details-text">
+                              03:24
+                            </div>
+                          </div>
+                          <div className="recommended__book--details">
+                            <FaRegStar className="recommended__book--details-icon" />
+                            <div className="recommened__book--details-text">
+                              {book.averageRating}
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    ))
+                  )}
                 </div>
               </section>
               <section className="suggested">
                 <div className="for-you__title">Suggested Books</div>
                 <div className="for-you__sub-title">Browse these books</div>
                 <div className="for-you__recommended--books">
-                  {suggestedBooks.slice(0, 5).map((book) => (
-                    <Link className="for-you__recommended--books-link" href={`/book/${book.id}`} key={book.id}>
-                      {book.subscriptionRequired && (
-                        <div className="book__subscription">Premium</div>
-                      )}
-                      <figure className="book__image--wrapper">
-                        <img className="book__image" src={book.imageLink} alt="book" />
-                      </figure>
-                      <div className="recommended__book--title">
-                        {book.title}
-                      </div>
-                      <div className="recommended__book--author">
-                        {book.author}
-                      </div>
-                      <div className="recommended__book--sub-title">
-                        {book.subTitle}
-                      </div>
-                      <div className="recommended__book--details-wrapper">
-                        <div className="recommended__book--details">
-                          <LuClock3 className="recommended__book--details-icon" />
-                          <div className="recommened__book--details-text">
-                            03:24
+                  {loading ? (
+                    Array.from({ length: 5 }).map((_, index) => (
+                      <div className="for-you__recommended--books-link" key={index}>
+                        <div className="book__image--wrapper">
+                          <div className="book__image-skeleton"></div>
+                        </div>
+                        <div className="recommended__book--title-skeleton"></div>
+                        <div className="recommended__book--author-skeleton"></div>
+                        <div className="recommended__book--sub-title-skeleton"></div>
+                        <div className="recommended__book--details-wrapper">
+                          <div className="recommended__book--details">
+                            <LuClock3 className="recommended__book--details-icon" />
+                            <div className="recommened__book--details-text-skeleton"></div>
+                          <div className="recommended__book--details">
+                            <FaRegStar className="recommended__book--details-icon" />
+                            <div className="recommened__book--details-text-skeleton"></div>
+                          </div>
                           </div>
                         </div>
-                        <div className="recommended__book--details">
-                          <FaRegStar className="recommended__book--details-icon" />
+                      </div>
+                    ))
+                  ) : (
+                    suggestedBooks.slice(0, 5).map((book) => (
+                      <Link className="for-you__recommended--books-link" href={`/book/${book.id}`} key={book.id}>
+                        {book.subscriptionRequired && (
+                          <div className="book__subscription">Premium</div>
+                        )}
+                        <figure className="book__image--wrapper">
+                          <img className="book__image" src={book.imageLink} alt="book" />
+                        </figure>
+                        <div className="recommended__book--title">
+                          {book.title}
+                        </div>
+                        <div className="recommended__book--author">
+                          {book.author}
+                        </div>
+                        <div className="recommended__book--sub-title">
+                          {book.subTitle}
+                        </div>
+                        <div className="recommended__book--details-wrapper">
+                          <div className="recommended__book--details">
+                            <LuClock3 className="recommended__book--details-icon" />
+                            <div className="recommened__book--details-text">
+                              03:24
+                            </div>
+                          </div>
+                          <div className="recommended__book--details">
+                            <FaRegStar className="recommended__book--details-icon" />
 
-                          <div className="recommened__book--details-text">
-                            {book.averageRating}
+                            <div className="recommened__book--details-text">
+                              {book.averageRating}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </Link>
-                  ))}
+                      </Link>
+                    ))
+                  )}
                 </div>
               </section>
             </div>
