@@ -19,6 +19,8 @@ import { doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "firebase/fi
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 import { IoBookmark, IoBookmarkOutline } from "react-icons/io5";
+import { formatDuration } from "@/components/FormatDuration";
+import { getAudioDuration } from "@/components/AudioDuration";
 
 export default function BookId() {
   const [selectedBook, setSelectedBook] = useState(null);
@@ -32,9 +34,14 @@ export default function BookId() {
   useEffect(() => {
     async function getBook(id) {
       try {
-        const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBook?id=${id}`)
+        const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBook?id=${id}`);
 
-      setSelectedBook(data.data);
+        const duration = await getAudioDuration(data.data.audioLink);
+
+      setSelectedBook({
+        ...data.data,
+        duration,
+      });
 
       } catch (error) {
         console.log("error retrieving book:", error);
@@ -271,7 +278,7 @@ export default function BookId() {
                       </div>
                       <div className="inner__book--description">
                           <FaRegClock className="inner__book--icon" />
-                        <div className="inner__book--duration">03:24</div>
+                        <div className="inner__book--duration">{formatDuration(selectedBook.duration)}</div>
                       </div>
                       <div className="inner__book--description">
                           <HiOutlineMicrophone className="inner__book--icon" />

@@ -17,6 +17,8 @@ import LoginModal from "@/components/LoginModal";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { usePathname } from "next/navigation";
+import { formatDuration } from "@/components/FormatDuration";
+import { getAudioDuration } from "@/components/AudioDuration";
 
 export default function MyLibrary() {
   const [showModal, setShowModal] = useState(false);
@@ -34,6 +36,16 @@ export default function MyLibrary() {
       console.error("Logout error:", error);
     }
   }
+
+  async function addAudioDuration(books) {
+    return Promise.all(books.map(async (book) => {
+      const duration = await getAudioDuration(book.audioLink);
+      return {
+        ...book,
+        duration,
+      };
+    }))
+  };
 
   useEffect(() => {
     if (loading) return;
@@ -70,7 +82,10 @@ export default function MyLibrary() {
           id: doc.id,
         }));
 
-        setSavedBooks(books);
+        addAudioDuration(books).then((booksWithDuration) => {
+          setSavedBooks(booksWithDuration);
+        });
+
         savedLoaded = true;
         checkIfBothLoaded();
       },
@@ -89,7 +104,10 @@ export default function MyLibrary() {
           id: doc.id,
         }));
 
-        setFinishedBooks(books);
+        addAudioDuration(books).then((booksWithDuration) => {
+          setFinishedBooks(booksWithDuration);
+        });
+
         finishedLoaded = true;
         checkIfBothLoaded();
       },
@@ -290,7 +308,7 @@ export default function MyLibrary() {
                         <div className="recommended__book--details">
                           <LuClock3 className="recommended__book--details-icon" />
                           <div className="recommended__book--details-text">
-                            03:22
+                            {formatDuration(book.duration)}
                           </div>
                         </div>
                         <div className="recommended__book--details">
@@ -349,7 +367,7 @@ export default function MyLibrary() {
                         <div className="recommended__book--details">
                           <LuClock3 className="recommended__book--details-icon" />
                           <div className="recommended__book--details-text">
-                            03:22
+                            {formatDuration(book.duration)}
                           </div>
                         </div>
                         <div className="recommended__book--details">

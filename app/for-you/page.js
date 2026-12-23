@@ -15,46 +15,78 @@ import { useRouter, usePathname } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import Link from "next/link";
+import { IoClose } from "react-icons/io5";
+import { formatDuration } from "@/components/FormatDuration";
+import { getAudioDuration } from "@/components/AudioDuration";
 
 export default function ForYou() {
   const [recommendedBooks, setRecommendedBooks] = useState([]);
   const [suggestedBooks, setSuggestedBooks] = useState([]);
   const [selectedBook, setSelectedBook] = useState([]);
+  const [searchBook, setSearchBook] = useState([]);
+  const [searchValue, setSearchValue] = useState("");
   const [loading, setLoading] = useState(true);
 
   const router = useRouter();
   const pathname = usePathname();
 
+  function formatSelectedDuration(seconds) {
+    if (seconds === null || !Number.isFinite(seconds)) {
+      return "-- min -- secs";
+    }
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+    return `${minutes} min ${String(remainingSeconds).padStart(2, "0")} secs`;
+  };
+
+  async function addAudioDuration(books) {
+    return Promise.all(books.map(async (book) => {
+      const duration = await getAudioDuration(book.audioLink);
+      return {
+        ...book,
+        duration,
+      };
+    }))
+  };
+
   useEffect(() => {
-    setLoading(true);
+    async function fetchBooks() {
+      setLoading(true);
 
-    async function selectedBook() {
-      const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=selected`);
-      setSelectedBook(data.data);
-    };
-    setTimeout(() => {
-      selectedBook();
-      setLoading(false);
-    }, 1000)
+      const [selectedData, recommendedData, suggestedData] = await Promise.all([
+        axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=selected`),
+        axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=recommended`),
+        axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=suggested`)
+      ]);
 
-    async function recommendedBooks() {
-      const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=recommended`);
-      setRecommendedBooks(data.data);
-    };
-    setTimeout(() => {
-      recommendedBooks();
-      setLoading(false);
-    }, 1000)
+      const selectedWithDuration = await addAudioDuration(
+        selectedData.data
+      );
+      const recommendedWithDuration = await addAudioDuration(
+        recommendedData.data
+      );
+      const suggestedWithDuration = await addAudioDuration(
+        suggestedData.data
+      );
 
-    async function suggestedBooks() {
-      const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooks?status=suggested`);
-      setSuggestedBooks(data.data);
-    };
-    setTimeout(() => {
-      suggestedBooks();
+      setSelectedBook(selectedWithDuration);
+      setRecommendedBooks(recommendedWithDuration);
+      setSuggestedBooks(suggestedWithDuration);
+
       setLoading(false);
-    }, 1000)
+    }
+    fetchBooks();
   }, []);
+
+  async function searchBooks(search) {
+    if (!search.trim()) {
+      setSearchBook([]);
+      return;
+    }
+      const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBooksByAuthorOrTitle?search=${encodeURIComponent(search)}`);
+      const booksWithDuration = await addAudioDuration(data.data);
+      setSearchBook(booksWithDuration);;
+    };
 
   async function handleLogout() {
       try {
@@ -80,13 +112,43 @@ export default function ForYou() {
                     className="search__input"
                     placeholder="Search through books"
                     type="text"
+                    value={searchValue}
+                    onClick={() => setSearchValue("")}
+                    onChange={(e) => {
+                      setSearchValue(e.target.value);
+                      searchBooks(e.target.value);
+                    }}
                   />
-                  <button className="search__icon">
-                    <FaMagnifyingGlass />
+                  <button 
+                    className="search__icon" 
+                    onClick={() => setSearchValue("")}
+                  >
+                    {searchValue ? <IoClose /> : <FaMagnifyingGlass />}
                   </button>
                 </div>
               </div>
             </div>
+            {searchValue.trim() && (
+              <div className="search__books--wrapper">
+                {searchBook.map((book) => (
+                  <Link className="search__book--link" href={`/book/${book.id}`} key={book.id}>
+                    <figure className="book__img--wrapper">
+                      <img className="book__img" src={book.imageLink} alt={book.title} />
+                    </figure>
+                    <div className="book__description">
+                      <div className="search__book--title">{book.title}</div>
+                      <div className="search__book--author">{book.author}</div>
+                      <div className="search__book--duration">
+                        <div className="recommended__book--details">
+                          <LuClock3 className="recommended__book--details-icon" />
+                          <div className="recommended__book--details-text">{formatDuration(book.duration)}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </nav>
         <div className="sidebar">
@@ -194,7 +256,7 @@ export default function ForYou() {
                         <div className="selected__book--author">{book.author}</div>
                         <div className="selected__book--duration-wrapper">
                           <FaCirclePlay     className="selected__book--duration-icon" />
-                          <div className="selected__book--duration">3 min 23 secs</div>
+                          <div className="selected__book--duration">{formatSelectedDuration(book.duration)}</div>
                         </div>
                       </div>
                     </div>
@@ -248,7 +310,7 @@ export default function ForYou() {
                           <div className="recommended__book--details">
                             <LuClock3 className="recommended__book--details-icon" />
                             <div className="recommened__book--details-text">
-                              03:24
+                              {formatDuration(book.duration)}
                             </div>
                           </div>
                           <div className="recommended__book--details">
@@ -310,7 +372,7 @@ export default function ForYou() {
                           <div className="recommended__book--details">
                             <LuClock3 className="recommended__book--details-icon" />
                             <div className="recommened__book--details-text">
-                              03:24
+                              {formatDuration(book.duration)}
                             </div>
                           </div>
                           <div className="recommended__book--details">
