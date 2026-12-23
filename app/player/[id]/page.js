@@ -1,23 +1,17 @@
 "use client"
 
-import { FaMagnifyingGlass } from "react-icons/fa6";
-import { FiLogOut } from "react-icons/fi";
-import { HiOutlineQuestionMarkCircle } from "react-icons/hi";
-import { IoBookmarkOutline } from "react-icons/io5";
-import { PiHouseLine } from "react-icons/pi";
-import { RiBallPenLine } from "react-icons/ri";
-import Link from "next/link";
 import axios from "axios";
 import { useEffect, useState, useRef } from "react";
 import { FaRegPauseCircle } from "react-icons/fa";
 import { useParams } from "next/navigation";
-import { GoGear } from "react-icons/go";
 import { TbRewindBackward10, TbRewindForward10 } from "react-icons/tb";
 import { IoMdPlay } from "react-icons/io";
 import { useAuth } from "@/components/AuthProvider";
 import { db } from "@/lib/firebase";
 import { doc, setDoc, serverTimestamp} from "firebase/firestore";
 import { ImSpinner } from "react-icons/im";
+import SearchBar from "@/components/SearchBar";
+import Sidebar from "@/components/Sidebar";
 
 export default function Player() {
   const [selectedBook, setSelectedBook] = useState(null);
@@ -86,92 +80,8 @@ export default function Player() {
   return (
     <main>
       <div className="wrapper">
-        <nav className="search__bar">
-          <div className="search__wrapper">
-            <div className="search__empty"></div>
-            <div className="search__content">
-              <div className="search">
-                <div className="search__input--wrapper">
-                  <input
-                    className="search__input"
-                    placeholder="Search through books"
-                    type="text"
-                  />
-                  <button className="search__icon">
-                    <FaMagnifyingGlass />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </nav>
-        <div className="sidebar">
-          <div className="sidebar__logo">
-            <img className="sidebar__img" alt="logo" src="/logo.png" />
-          </div>
-          <div className="sidebar__wrapper">
-            <div className="sidebar__top">
-              <Link className="sidebar__link--wrapper" href="/for-you">
-                <div className="sidebar__link--line active--tab"></div>
-                <div className="sidebar__icon--wrapper">
-                  <PiHouseLine className="sidebar__icon" />
-                </div>
-                <div className="sidebar__link--text">For you</div>
-              </Link>
-              <Link className="sidebar__link--wrapper" href="/my-library">
-                <div className="sidebar__link--line"></div>
-                <div className="sidebar__icon--wrapper">
-                  <IoBookmarkOutline className="sidebar__icon" />
-                </div>
-                <div className="sidebar__link--text">My Library</div>
-              </Link>
-              <Link className="sidebar__link--wrapper" href="">
-                <div className="sidebar__link--line"></div>
-                <div className="sidebar__icon--wrapper">
-                  <RiBallPenLine className="sidebar__icon" />
-                </div>
-                <div className="sidebar__link--text">Highlights</div>
-              </Link>
-              <Link className="sidebar__link--wrapper" href="">
-                <div className="sidebar__link--line"></div>
-                <div className="sidebar__icon--wrapper">
-                  <FaMagnifyingGlass className="sidebar__icon" />
-                </div>
-                <div className="sidebar__link--text">Search</div>
-              </Link>
-            </div>
-            <div className="sidebar__bottom">
-              <Link className="sidebar__link--wrapper" href="/Settings">
-                <div className="sidebar__link--line"></div>
-                <div className="sidebar__icon--wrapper">
-                  <GoGear className="sidebar__icon" />
-                </div>
-                <div className="sidebar__link--text">Settings</div>
-              </Link>
-              <Link className="sidebar__link--wrapper" href="">
-                <div className="sidebar__link--line"></div>
-                <div className="sidebar__icon--wrapper">
-                  <HiOutlineQuestionMarkCircle className="sidebar__icon" />
-                </div>
-                <div className="sidebar__link--text">Help & Support</div>
-              </Link>
-              <Link 
-                className="sidebar__link--wrapper" 
-                href="#" 
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLogout();
-                }}
-              >
-                <div className="sidebar__link--line"></div>
-                <div className="sidebar__icon--wrapper">
-                  <FiLogOut className="sidebar__icon" />
-                </div>
-                <div className="sidebar__link--text">Logout</div>
-              </Link>
-            </div>
-          </div>
-        </div>
+        <SearchBar />
+        <Sidebar />
         {loading ? (
           <div className="summary">
             <div className="spinner-wrapper">
