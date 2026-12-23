@@ -1,6 +1,6 @@
 "use client"
 
-import { FaMagnifyingGlass, FaPlay, FaRegCirclePlay } from "react-icons/fa6";
+import { FaMagnifyingGlass } from "react-icons/fa6";
 import { FiLogOut } from "react-icons/fi";
 import { HiOutlineQuestionMarkCircle } from "react-icons/hi";
 import { IoBookmarkOutline } from "react-icons/io5";
@@ -17,25 +17,31 @@ import { IoMdPlay } from "react-icons/io";
 import { useAuth } from "@/components/AuthProvider";
 import { db } from "@/lib/firebase";
 import { doc, setDoc, serverTimestamp} from "firebase/firestore";
+import { ImSpinner } from "react-icons/im";
 
 export default function Player() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   const audioRef = useRef(null);
   const { id } = useParams();
   const { user } = useAuth();
 
   useEffect(() => {
+    setLoading(true);
     async function getBook(id) {
       const data = await axios.get(`https://us-central1-summaristt.cloudfunctions.net/getBook?id=${id}`);
 
       setSelectedBook(data.data);
     };
 
-    getBook(id);
+    setTimeout(() => {
+      getBook(id);
+      setLoading(false);
+    }, 1000)
   }, [id])
 
   async function handleAudioEnded() {
@@ -166,61 +172,41 @@ export default function Player() {
             </div>
           </div>
         </div>
-        {selectedBook && (
+        {loading ? (
           <div className="summary">
-            <div className="audio__book--summary">
-              <div className="audio__book--summary-title">{selectedBook.title}</div>
-              <div className="audio__book--summary-text">
-                {selectedBook.summary}
-              </div>
+            <div className="spinner-wrapper">
+              <ImSpinner className="spinner-icon" />
             </div>
             <div className="audio__wrapper">
-              <audio 
-                src={selectedBook.audioLink} 
-                ref={audioRef} 
-                onPlay={() => setAudioPlaying(true)}
-                onPause={() => setAudioPlaying(false)}
-                onTimeUpdate={(e) => setCurrentTime(e.target.currentTime)} 
-                onLoadedMetadata={(e) => setDuration(e.target.duration)}
-                onEnded={handleAudioEnded} 
-              />
               <div className="audio__track--wrapper">
-                <figure className="audio__track--image-mask">
-                  <figure className="book__image-wrapper">
-                    <img className="book__image" src={selectedBook.imageLink} />
-                  </figure>
-                </figure>
+                <div className="audio__track--image-mask">
+                  <div className="book__image-wrapper">
+                    <div className="book__img-skeleton"></div>
+                  </div>
+                </div>
                 <div className="audio__track--details-wrapper">
-                  <div className="audio__track--title">{selectedBook.title}</div>
-                  <div className="audio__track--author">{selectedBook.author}</div>
+                  <div className="audio__track--title-skeleton"></div>
+                  <div className="audio__track--author-skeleton"></div>
                 </div>
               </div>
               <div className="audio__controls--wrapper">
                 <div className="audio__controls">
-                  <button className="audio__controls--btn">
+                  <div className="audio__controls--btn">
                     <TbRewindBackward10 className="audio__controls--icon" />
-                  </button>
-                  <button className="audio__controls--btn audio__controls--btn-play" onClick={handlePlayPause}>
-                    {audioPlaying ? (
-                      <FaRegPauseCircle className="audio__controls--play-icon" />
-                    ) : (
-                      <IoMdPlay className="audio__controls--play-icon" />
-                    )}
-                  </button>
-                  <button className="audio__controls--btn">
+                  </div>
+                  <div className="audio__controls--btn audio__controls--btn-play">
+                    <IoMdPlay className="audio__controls--play-icon" />
+                  </div>
+                  <div className="audio__controls--btn">
                     <TbRewindForward10  className="audio__controls--icon" />
-                  </button>
+                  </div>
                 </div>
               </div>
               <div className="audio__progress--wrapper">
                 <div className="audio__time">{formatTime(currentTime)}</div>
                 <input 
                   className="audio__progress--bar" type="range" 
-                  min="0" 
                   max={duration || 0} 
-                  step="1" 
-                  value={currentTime} 
-                  onChange={handleProgressChange} 
                   style={{
                     background: `linear-gradient(to right, #2bd97c ${
                       duration ? (currentTime / duration) * 100 : 0
@@ -233,6 +219,75 @@ export default function Player() {
               </div>
             </div>
           </div>
+        ) : (
+          selectedBook && (
+            <div className="summary">
+              <div className="audio__book--summary">
+                <div className="audio__book--summary-title">{selectedBook.title}</div>
+                <div className="audio__book--summary-text">
+                  {selectedBook.summary}
+                </div>
+              </div>
+              <div className="audio__wrapper">
+                <audio 
+                  src={selectedBook.audioLink} 
+                  ref={audioRef} 
+                  onPlay={() => setAudioPlaying(true)}
+                  onPause={() => setAudioPlaying(false)}
+                  onTimeUpdate={(e) => setCurrentTime(e.target.currentTime)} 
+                  onLoadedMetadata={(e) => setDuration(e.target.duration)}
+                  onEnded={handleAudioEnded} 
+                />
+                <div className="audio__track--wrapper">
+                  <figure className="audio__track--image-mask">
+                    <figure className="book__image-wrapper">
+                      <img className="book__image" src={selectedBook.imageLink} />
+                    </figure>
+                  </figure>
+                  <div className="audio__track--details-wrapper">
+                    <div className="audio__track--title">{selectedBook.title}</div>
+                    <div className="audio__track--author">{selectedBook.author}</div>
+                  </div>
+                </div>
+                <div className="audio__controls--wrapper">
+                  <div className="audio__controls">
+                    <button className="audio__controls--btn">
+                      <TbRewindBackward10 className="audio__controls--icon" />
+                    </button>
+                    <button className="audio__controls--btn audio__controls--btn-play" onClick={handlePlayPause}>
+                      {audioPlaying ? (
+                        <FaRegPauseCircle className="audio__controls--play-icon" />
+                      ) : (
+                        <IoMdPlay className="audio__controls--play-icon" />
+                      )}
+                    </button>
+                    <button className="audio__controls--btn">
+                      <TbRewindForward10  className="audio__controls--icon" />
+                    </button>
+                  </div>
+                </div>
+                <div className="audio__progress--wrapper">
+                  <div className="audio__time">{formatTime(currentTime)}</div>
+                  <input 
+                    className="audio__progress--bar" type="range" 
+                    min="0" 
+                    max={duration || 0} 
+                    step="1" 
+                    value={currentTime} 
+                    onChange={handleProgressChange} 
+                    style={{
+                      background: `linear-gradient(to right, #2bd97c ${
+                        duration ? (currentTime / duration) * 100 : 0
+                      }%, #6d787d ${
+                        duration ? (currentTime / duration) * 100 : 0
+                      }%)`
+                    }} 
+                  />
+                  <div className="audio__time">{formatTime(duration)}</div>
+                </div>
+              </div>
+            </div>
+          )
         )}
       </div>
     </main>

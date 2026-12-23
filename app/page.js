@@ -25,6 +25,15 @@ export default function Home({ children }) {
     }
   }
 
+  function handleAuthClick() {
+    if (loading) return;
+    if (user) {
+      handleLogout();
+    } else {
+      setShowModal(true);
+    }
+  };
+
   return (
     <main>
       {showModal && <LoginModal onClose={() => setShowModal(false)} redirectTo="/for-you" />}
@@ -37,7 +46,7 @@ export default function Home({ children }) {
             {!loading && (
               <li
                 className="nav__list nav__list--login"
-                onClick={user ? handleLogout : () => setShowModal(true)}
+                onClick={handleAuthClick}
               >
                 Login
               </li>
@@ -67,7 +76,7 @@ export default function Home({ children }) {
                 {!loading && (
                   <button
                     className="btn home__cta--btn"
-                    onClick={user ? handleLogout : () => setShowModal(true)}
+                    onClick={handleAuthClick}
                   >
                     Login
                   </button>
@@ -261,7 +270,7 @@ export default function Home({ children }) {
               {!loading && (
                 <button
                   className="btn home__cta--btn"
-                  onClick={user ? handleLogout : () => setShowModal(true)}
+                  onClick={handleAuthClick}
                 >
                   Login
                 </button>

@@ -9,6 +9,7 @@ import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 
 export default function LoginModal({ onClose, redirectTo = "/for-you" }) {
+
   const [view, setView] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

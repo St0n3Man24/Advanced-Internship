@@ -19,7 +19,6 @@ import { doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "firebase/fi
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 import { IoBookmark, IoBookmarkOutline } from "react-icons/io5";
-import { TbRewindBackward10, TbRewindForward10 } from "react-icons/tb";
 
 export default function BookId() {
   const [selectedBook, setSelectedBook] = useState(null);
@@ -40,7 +39,9 @@ export default function BookId() {
       } catch (error) {
         console.log("error retrieving book:", error);
       } finally {
-        setLoading(false);
+        setTimeout(() => {
+          setLoading(false);
+        }, 1000)
       }
     };
     
@@ -67,10 +68,6 @@ export default function BookId() {
     return () => unsubscribe();
 
   }, [user, id]);
-
-  if (loading) {
-    return <div>Loading book...</div>;
-  }
 
   if (!selectedBook) {
     return <div>Book not found.</div>
@@ -208,86 +205,133 @@ export default function BookId() {
         </div>
         <div className="row">
           <div className="container">
-          {selectedBook && (
+           {loading ? (
             <div className="inner__wrapper">
               <div className="inner__book">
-                <div className="inner__book--title">
-                  {selectedBook.title}
-                </div>
-                <div className="inner__book--author">{selectedBook.author}</div>
-                <div className="inner__book--sub-title">
-                  {selectedBook.subTitle}
-                </div>
+                <div className="inner__book--title-skeleton"></div>
+                <div className="inner__book--author-skeleton"></div>
+                <div className="inner__book--sub-title-skeleton"></div>
                 <div className="inner__book--wrapper">
                   <div className="inner__book--description-wrapper">
                     <div className="inner__book--description">
-                        <FaRegStar className="inner__book--icon" />
-                      <div className="inner__book--overall-rating">{selectedBook.averageRating}&nbsp;</div>
-                      <div className="inner__book--total-rating">({selectedBook.totalRating}&nbsp;ratings)</div>
+                      <FaRegStar className="inner__book--icon" />
+                      <div className="inner__book-skeleton"></div>
                     </div>
                     <div className="inner__book--description">
-                        <FaRegClock className="inner__book--icon" />
-                      <div className="inner__book--duration">03:24</div>
+                      <FaRegClock className="inner__book--icon" />
+                      <div className="inner__book-skeleton"></div>
                     </div>
                     <div className="inner__book--description">
-                        <HiOutlineMicrophone className="inner__book--icon" />
-
-                      <div className="inner__book--type">{selectedBook.type}</div>
+                      <HiOutlineMicrophone className="inner__book--icon" />
+                      <div className="inner__book-skeleton"></div>
                     </div>
                     <div className="inner__book--description">
-                        <HiOutlineLightBulb className="inner__book--icon" />
-                      <div className="inner__book--key-ideas">{selectedBook.keyIdeas} Key ideas</div>
+                      <HiOutlineLightBulb className="inner__book--icon" />
+                      <div className="inner__book-skeleton"></div>
                     </div>
                   </div>
                 </div>
                 <div className="inner__book--read-wrapper">
-                  <Link className="inner__book--read-btn" href={`/player/${selectedBook.id}`}>
-                      <LuBookOpenText className="inner__book--read-icon" />
-                    <div className="inner__book-read-text">Read</div>
-                  </Link>
-                  <Link className="inner__book--read-btn" href={`/player/${selectedBook.id}`}>
-                      <HiOutlineMicrophone className="inner__book--read-icon" />
-                    <div className="inner__book-read-text">Listen</div>
-                  </Link>
+                  <div className="inner__book--read-btn-skeleton"></div>
+                  <div className="inner__book--read-btn-skeleton"></div>
                 </div>
-                <div 
-                  className="inner__book--bookmark" 
-                  onClick={handleAddToLibrary}
-                >
-                  {addToLibrary ? (
-                    <IoBookmark className="inner__book--bookmark-icon" />
-                  ) : (
-                    <IoBookmarkOutline className="inner__book--bookmark-icon" />
-                  )}
-                  <div className="inner__book--bookmark-text">
-                    {addToLibrary
-                      ? "Remove book from Library" 
-                      : "Add book to Library"
-                    }
-                  </div>
-                </div>
-                <div className="inner__book--secondary-title">What's it about?</div>
+                <div className="inner__book--bookmark-skeleton"></div>
+                <div className="inner__book--secondary-title-skeleton"></div>
                 <div className="inner__book--tags-wrapper">
-                  <div className="inner__book--tags">{selectedBook.tags[0]}</div>
-                  {selectedBook.tags[1] && (
-                    <div className="inner__book--tags">{selectedBook.tags[1]}</div>
-                  )}
+                  <div className="inner__book--tags-skeleton"></div>
+                  <div className="inner__book--tags-skeleton"></div>
                 </div>
-                <div className="inner__book--book-description">
-                  {selectedBook.bookDescription}
-                </div>
-                <h2 className="inner__book--secondary-title">About the author</h2>
-                <div className="inner__book--author-description">
-                  {selectedBook.authorDescription}
-                </div>
+                <div className="inner__book--book-description-skeleton"></div>
+                <div className="inner__book--secondary-title-skeleton"></div>
+                <div className="inner__book--author-description-skeleton"></div> 
               </div>
               <div className="inner__book--img-wrapper">
-                <figure className="inner__book--image-wrapper">
-                  <img className="book__image" src={selectedBook.imageLink} />
-                </figure>
+                <div className="inner__book--image-wrapper">
+                  <div className="book__image-skeleton"></div>
+                </div>
               </div>
             </div>
-          )}
+           ) : (
+            selectedBook && (
+              <div className="inner__wrapper">
+                <div className="inner__book">
+                  <div className="inner__book--title">
+                    {selectedBook.title}
+                  </div>
+                  <div className="inner__book--author">{selectedBook.author}</div>
+                  <div className="inner__book--sub-title">
+                    {selectedBook.subTitle}
+                  </div>
+                  <div className="inner__book--wrapper">
+                    <div className="inner__book--description-wrapper">
+                      <div className="inner__book--description">
+                          <FaRegStar className="inner__book--icon" />
+                        <div className="inner__book--overall-rating">{selectedBook.averageRating}&nbsp;</div>
+                        <div className="inner__book--total-rating">({selectedBook.totalRating}&nbsp;ratings)</div>
+                      </div>
+                      <div className="inner__book--description">
+                          <FaRegClock className="inner__book--icon" />
+                        <div className="inner__book--duration">03:24</div>
+                      </div>
+                      <div className="inner__book--description">
+                          <HiOutlineMicrophone className="inner__book--icon" />
+                        <div className="inner__book--type">{selectedBook.type}</div>
+                      </div>
+                      <div className="inner__book--description">
+                          <HiOutlineLightBulb className="inner__book--icon" />
+                        <div className="inner__book--key-ideas">{selectedBook.keyIdeas} Key ideas</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="inner__book--read-wrapper">
+                    <Link className="inner__book--read-btn" href={`/player/${selectedBook.id}`}>
+                        <LuBookOpenText className="inner__book--read-icon" />
+                      <div className="inner__book-read-text">Read</div>
+                    </Link>
+                    <Link className="inner__book--read-btn" href={`/player/${selectedBook.id}`}>
+                        <HiOutlineMicrophone className="inner__book--read-icon" />
+                      <div className="inner__book-read-text">Listen</div>
+                    </Link>
+                  </div>
+                  <div 
+                    className="inner__book--bookmark" 
+                    onClick={handleAddToLibrary}
+                  >
+                    {addToLibrary ? (
+                      <IoBookmark className="inner__book--bookmark-icon" />
+                    ) : (
+                      <IoBookmarkOutline className="inner__book--bookmark-icon" />
+                    )}
+                    <div className="inner__book--bookmark-text">
+                      {addToLibrary
+                        ? "Remove book from Library" 
+                        : "Add book to Library"
+                      }
+                    </div>
+                  </div>
+                  <div className="inner__book--secondary-title">What's it about?</div>
+                  <div className="inner__book--tags-wrapper">
+                    <div className="inner__book--tags">{selectedBook.tags[0]}</div>
+                    {selectedBook.tags[1] && (
+                      <div className="inner__book--tags">{selectedBook.tags[1]}</div>
+                    )}
+                  </div>
+                  <div className="inner__book--book-description">
+                    {selectedBook.bookDescription}
+                  </div>
+                  <h2 className="inner__book--secondary-title">About the author</h2>
+                  <div className="inner__book--author-description">
+                    {selectedBook.authorDescription}
+                  </div>
+                </div>
+                <div className="inner__book--img-wrapper">
+                  <figure className="inner__book--image-wrapper">
+                    <img className="book__image" src={selectedBook.imageLink} />
+                  </figure>
+                </div>
+              </div>
+            )
+           )}
           </div>
         </div>
       </div>
