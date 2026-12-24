@@ -18,7 +18,10 @@ export default function Settings() {
     {showModal && <LoginModal onClose={() => setShowModal(false)} redirectTo="" />}
       <div className="wrapper">
         <SearchBar />
-        <Sidebar />
+
+        <div className="desktop__sidebar">
+          <Sidebar />
+        </div>
         {user ? (
           <div className="container">
             <div className="row">

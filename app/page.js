@@ -214,7 +214,9 @@ export default function Home({ children }) {
                 <div className="review__header">
                   <div className="review__name">Hanna M.</div>
                   <div className="review__stars">
-                    <BsStarFill />
+                    {Array(5).fill().map((_, index) => (
+                      <BsStarFill key={index} />
+                    ))}
                   </div>
                 </div>
                 <div className="review__body">
@@ -227,7 +229,9 @@ export default function Home({ children }) {
                 <div className="review__header">
                   <div className="review__name">David B.</div>
                   <div className="review__stars">
-                    <BsStarFill />
+                    {Array(5).fill().map((_, index) => (
+                      <BsStarFill key={index} />
+                    ))}
                   </div>
                 </div>
                 <div className="review__body">
@@ -241,7 +245,9 @@ export default function Home({ children }) {
                 <div className="review__header">
                   <div className="review__name">Nathan S.</div>
                   <div className="review__stars">
-                    <BsStarFill />
+                    {Array(5).fill().map((_, index) => (
+                      <BsStarFill key={index} />
+                    ))}
                   </div>
                 </div>
                 <div className="review__body">
@@ -255,7 +261,9 @@ export default function Home({ children }) {
                 <div className="review__header">
                   <div className="review__name">Ryan R.</div>
                   <div className="review__stars">
-                    <BsStarFill />
+                    {Array(5).fill().map((_, index) => (
+                      <BsStarFill key={index} />
+                    ))}
                   </div>
                 </div>
                 <div className="review__body">
@@ -297,7 +305,9 @@ export default function Home({ children }) {
               </div>
               <div className="numbers">
                 <div className="numbers__icon numbers__star--icon">
-                  <BsStarFill />
+                  {Array(4).fill().map((_, index) => (
+                    <BsStarFill key={index} />
+                  ))}
                   <BsStarHalf />
                 </div>
                 <div className="numbers__title">4.5 Stars</div>

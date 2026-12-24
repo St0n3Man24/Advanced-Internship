@@ -3,16 +3,17 @@
 import { useState } from "react";
 import axios from "axios";
 import Link from "next/link";
+import Sidebar from "./Sidebar";
 import { FaMagnifyingGlass } from "react-icons/fa6";
-import { IoClose } from "react-icons/io5";
+import { IoClose, IoMenu } from "react-icons/io5";
 import { LuClock3 } from "react-icons/lu";
-
 import { formatDuration } from "@/components/FormatDuration";
 import { getAudioDuration } from "@/components/AudioDuration";
 
 export default function SearchBar() {
   const [searchValue, setSearchValue] = useState("");
   const [searchBook, setSearchBook] = useState([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   async function searchBooks(search) {
     if (!search.trim()) {
@@ -36,18 +37,49 @@ export default function SearchBar() {
     );
 
     setSearchBook(booksWithDuration);
-  }
+  };
 
   function clearSearch() {
     setSearchValue("");
     setSearchBook([]);
-  }
+  };
+
+  function toggleSidebar() {
+    setSidebarOpen((prev) => !prev);
+  };
+
+  function closeSidebar() {
+    setSidebarOpen(false);
+  };
 
   return (
     <nav className="search__bar">
       <div className="search__wrapper">
+        <button 
+          className="mobile__menu--btn" 
+          type="button" 
+          onClick={toggleSidebar} 
+          aria-label={sidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+        >
+          {sidebarOpen ? <IoClose /> : <IoMenu />}
+        </button>
+        {sidebarOpen && (
+          <div 
+            className="sidebar__overlay" 
+            onClick={closeSidebar}
+           />
+        )}
+        <div 
+          className={`mobile__sidebar ${sidebarOpen ? "mobile__sidebar--open" : ""}`}
+          onClick={(e) => {
+            if (e.target.closest("a")) {
+              closeSidebar();
+            }
+          }}
+        >
+          <Sidebar variant="mobile" />
+        </div>
         <div className="search__empty"></div>
-
         <div className="search__content">
           <div className="search">
             <div className="search__input--wrapper">

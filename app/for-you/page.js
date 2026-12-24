@@ -100,7 +100,7 @@ export default function ForYou() {
                     </div>
                     <div className="selected__book--line"></div>
                     <div className="selected__book--content">
-                      <figure className="book__image--wrapper">
+                      <figure className="book__img--wrapper">
                         <img className="book__image" src={book.imageLink} alt="book" />
                       </figure>
                       <div className="selected__book--text">

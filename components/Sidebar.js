@@ -12,7 +12,7 @@ import { PiHouseLine } from "react-icons/pi";
 import { RiBallPenLine } from "react-icons/ri";
 import { useRouter, usePathname } from "next/navigation";
 
-export default function Sidebar() {
+export default function Sidebar({ variant = "desktop" }) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -28,7 +28,7 @@ export default function Sidebar() {
   };
 
   return (
-    <div className="sidebar">
+    <div className={`sidebar sidebar--${variant}`}>
       <div className="sidebar__logo">
         <img className="sidebar__img" alt="logo" src="/logo.png" />
       </div>

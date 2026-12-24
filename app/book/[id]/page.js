@@ -111,6 +111,11 @@ export default function BookId() {
           <div className="container">
            {loading ? (
             <div className="inner__wrapper">
+              <div className="inner__book--img-wrapper">
+                <div className="inner__book--image-wrapper">
+                  <div className="book__image-skeleton"></div>
+                </div>
+              </div>
               <div className="inner__book">
                 <div className="inner__book--title-skeleton"></div>
                 <div className="inner__book--author-skeleton"></div>
@@ -149,15 +154,15 @@ export default function BookId() {
                 <div className="inner__book--secondary-title-skeleton"></div>
                 <div className="inner__book--author-description-skeleton"></div> 
               </div>
-              <div className="inner__book--img-wrapper">
-                <div className="inner__book--image-wrapper">
-                  <div className="book__image-skeleton"></div>
-                </div>
-              </div>
             </div>
            ) : (
             selectedBook && (
               <div className="inner__wrapper">
+                <div className="inner__book--img-wrapper">
+                  <figure className="inner__book--image-wrapper">
+                    <img className="book__image" src={selectedBook.imageLink} />
+                  </figure>
+                </div>
                 <div className="inner__book">
                   <div className="inner__book--title">
                     {selectedBook.title}
@@ -227,11 +232,6 @@ export default function BookId() {
                   <div className="inner__book--author-description">
                     {selectedBook.authorDescription}
                   </div>
-                </div>
-                <div className="inner__book--img-wrapper">
-                  <figure className="inner__book--image-wrapper">
-                    <img className="book__image" src={selectedBook.imageLink} />
-                  </figure>
                 </div>
               </div>
             )

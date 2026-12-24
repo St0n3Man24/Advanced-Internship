@@ -6,6 +6,7 @@ import { FaHandshake } from "react-icons/fa";
 import { SlArrowDown } from "react-icons/sl";
 import { useState } from "react";
 import Sidebar from "@/components/Sidebar";
+import Link from "next/link";
 
 export default function ChoosePlan({ pathname }) {
   const [plan, setPlan] = useState("yearly");
@@ -82,9 +83,9 @@ export default function ChoosePlan({ pathname }) {
             </div>
             <div className="plan__card--btn">
               <span className="plan__btn--wrapper">
-                <button className="plan__btn btn">
+                <Link className="plan__btn btn" href="/Settings">
                   <span>{plan === "monthly" ? "Start your first month" : "Start your free 7-day trial"}</span>
-                </button>
+                </Link>
               </span>
               <div className="plan__disclaimer">
                 {plan === "monthly" ? "30-day money back guarantee, no questions asked." : "Cancel your trial at any time before it ends, and you won't be charged."}
@@ -139,7 +140,7 @@ export default function ChoosePlan({ pathname }) {
             </div>
           </div>
         </div>
-        <section className="footer">
+        <section id="footer">
           <div className="container">
             <div className="row">
               <div className="footer__top--wrapper">
