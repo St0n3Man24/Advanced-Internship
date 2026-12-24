@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import styles from "./globals.css";
 import { AiFillFileText, AiFillBulb, AiFillAudio } from "react-icons/ai";
 import { BiCrown } from "react-icons/bi";
 import { BsStarFill, BsStarHalf } from "react-icons/bs";
@@ -12,7 +10,7 @@ import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 
-export default function Home({ children }) {
+export default function Home() {
   const [showModal, setShowModal] = useState(false);
 
   const { user, loading } = useAuth();
